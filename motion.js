@@ -1,0 +1,365 @@
+/* Choreography. Everything here is decoration: each slide's state for a step is plain DOM set by app.js,
+ * so a cancelled animation (fast clicking, back, jumping, editing, reduced motion) still leaves a correct slide.
+ * Patterns follow homo-urgens: sessions, line rises, Web Animations, View Transitions inside a chapter.
+ */
+(function(global){
+  const EASE={out:'cubic-bezier(.2,.8,.2,1)',expo:'cubic-bezier(.16,1,.3,1)',inOut:'cubic-bezier(.45,0,.2,1)',accel:'cubic-bezier(.55,0,.85,.35)',back:'cubic-bezier(.34,1.56,.64,1)'};
+  const doc=()=>global.document,field=()=>global.DECK_FIELD;
+  const C=()=>field()?.colors||{};
+
+  // Sessions: a new slide or a new step starts a new session; timers of older sessions die quietly.
+  let session=0,current=null;
+  const timers=new Set();
+  function later(ms,fn){const id=session;const t=setTimeout(()=>{timers.delete(t);if(id===session)fn();},ms);timers.add(t);return t;}
+  const scripted=run=>!(global.CSSAnimation&&run instanceof global.CSSAnimation)&&!(global.CSSTransition&&run instanceof global.CSSTransition);
+  function settleRunning(root){
+    root?.getAnimations?.({subtree:true}).filter(scripted).forEach(run=>{try{run.finish();}catch{run.cancel();}});
+    root?.querySelectorAll('.mo-cursor,.mo-tag').forEach(n=>n.remove());
+    root?.querySelectorAll('[data-final]').forEach(n=>{n.textContent=n.dataset.final;});
+    restoreTyped(root);
+  }
+  function stop(){
+    session++;
+    timers.forEach(clearTimeout);timers.clear();
+    field()?.clearPackets();
+    if(current)settleRunning(current.article);
+    current=null;
+  }
+  function stopStep(ctx){
+    session++;timers.forEach(clearTimeout);timers.clear();
+    field()?.clearPackets();settleRunning(ctx.article);
+  }
+
+  const $=(root,selector)=>root?.querySelector(selector)||null;
+  const $$=(root,selector)=>root?Array.from(root.querySelectorAll(selector)):[];
+  function A(el,keyframes,options={}){
+    if(!el)return null;
+    return el.animate(keyframes,{duration:520,easing:EASE.out,fill:'backwards',...options});
+  }
+  function fadeUp(el,delay=0,{distance=24,duration=600}={}){
+    return A(el,[{opacity:0,transform:'translateY('+distance+'px)'},{opacity:1,transform:'none'}],{duration,delay,easing:EASE.expo});
+  }
+  function fadeIn(el,delay=0,duration=420){return A(el,[{opacity:0},{opacity:1}],{duration,delay,easing:'linear'});}
+  function pop(el,delay=0){return A(el,[{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.06)',offset:.7},{opacity:1,transform:'translate(-50%,-50%)'}],{duration:520,delay,easing:EASE.out});}
+  // Keep an element that the step already removed on screen until its animated moment.
+  function hold(el,ms){return A(el,[{visibility:'visible',opacity:1,transform:'none'},{visibility:'visible',opacity:1,transform:'none'}],{duration:ms,fill:'none',easing:'linear'});}
+  function appear(el,at){return A(el,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,delay:at,easing:EASE.expo});}
+
+  // Text: lines rise from behind a mask.
+  function splitLines(el){
+    if(!el)return [];
+    if(el.dataset.moLines)return $$(el,':scope > .mo-line > .mo-line-i');
+    const groups=[[]];
+    for(const node of Array.from(el.childNodes)){
+      if(node.nodeName==='BR'){groups.push([]);continue;}
+      groups.at(-1).push(node);
+    }
+    el.textContent='';
+    const inners=groups.filter(g=>g.some(n=>n.nodeType!==3||n.textContent.trim())).map(group=>{
+      const line=doc().createElement('span'),inner=doc().createElement('span');
+      line.className='mo-line';inner.className='mo-line-i';
+      inner.append(...group);line.append(inner);el.append(line);
+      return inner;
+    });
+    el.dataset.moLines='1';
+    return inners;
+  }
+  function rise(el,delay=0,{stagger=90,duration=860}={}){
+    splitLines(el).forEach((line,i)=>A(line,[{transform:'translateY(112%)'},{transform:'none'}],{duration,delay:delay+i*stagger,easing:EASE.expo}));
+  }
+  // Typing keeps the full text in data-typed, so a cancelled session can restore it at once.
+  function typeText(el,{delay=0,speed=24}={}){
+    if(!el)return delay;
+    const text=el.textContent,node=doc().createTextNode(''),mark=doc().createElement('span');
+    el.dataset.typed=text;el.textContent='';el.append(node);mark.className='mo-caret';el.append(mark);
+    let t=delay;
+    Array.from(text).forEach((ch,i,all)=>{t+=speed*(ch===' '?1.4:1);later(t,()=>{node.textContent=all.slice(0,i+1).join('');});});
+    later(t+900,()=>{mark.remove();delete el.dataset.typed;});
+    return t;
+  }
+  function restoreTyped(root){
+    $$(root,'[data-typed]').forEach(el=>{el.textContent=el.dataset.typed;delete el.dataset.typed;});
+  }
+  function shake(el,{amount=12,duration=300}={}){
+    const a=amount;
+    return A(el,[{translate:'0 0'},{translate:-a+'px '+a*.45+'px'},{translate:a*.75+'px '+(-a*.6)+'px'},{translate:-a*.45+'px '+a*.3+'px'},{translate:a*.2+'px 0'},{translate:'0 0'}],{duration,easing:'linear',fill:'none'});
+  }
+  // Slide coordinates (1920 × 1080), whatever the window's scale.
+  function box(el,article){
+    const a=article.getBoundingClientRect(),r=el.getBoundingClientRect(),k=a.width/1920||1;
+    const x=(r.left-a.left)/k,y=(r.top-a.top)/k,w=r.width/k,h=r.height/k;
+    return {x,y,w,h,cx:x+w/2,cy:y+h/2};
+  }
+  const NS='http://www.w3.org/2000/svg';
+  function cursorClick(ctx,target,{delay=0,onClick}={}){
+    if(!target)return;
+    const a=ctx.article,t=box(target,a),pointer=doc().createElementNS(NS,'svg');
+    pointer.setAttribute('class','mo-cursor');pointer.setAttribute('viewBox','0 0 30 44');pointer.setAttribute('aria-hidden','true');
+    const path=doc().createElementNS(NS,'path');
+    path.setAttribute('d','M2 2L2 34L10 27L16 41L22 38L16 25L27 25Z');path.setAttribute('fill','#fff');path.setAttribute('stroke','#111');path.setAttribute('stroke-width','2');path.setAttribute('stroke-linejoin','round');
+    pointer.append(path);a.append(pointer);
+    const sx=t.cx+260,sy=t.cy+220,ex=t.cx-4,ey=t.cy-4;
+    A(pointer,[{transform:'translate('+sx+'px,'+sy+'px)',opacity:0},{opacity:1,offset:.15},{transform:'translate('+ex+'px,'+ey+'px)',opacity:1}],{duration:620,delay,easing:EASE.inOut,fill:'both'});
+    A(path,[{transform:'scale(1)'},{transform:'scale(.8)'},{transform:'scale(1)'}],{duration:200,delay:delay+620,fill:'none'});
+    later(delay+640,()=>{A(target,[{filter:'brightness(1)'},{filter:'brightness(1.25)'},{filter:'brightness(1)'}],{duration:300,fill:'none'});onClick?.();});
+    A(pointer,[{opacity:1},{opacity:0}],{duration:300,delay:delay+1300,fill:'forwards'});
+    later(delay+1650,()=>pointer.remove());
+    return delay+640;
+  }
+  // A step already shows its final state. For its animated moment, keep the outgoing elements on screen and the
+  // incoming ones hidden until go(); a newer step or slide finishes these holds at once (settleRunning).
+  function deferSwap(ctx,step,selector){
+    const a=ctx.article,olds=$$(a,'[data-until="'+step+'"]').filter(el=>el.matches(selector)),news=$$(a,'[data-reveal="'+step+'"]').filter(el=>el.matches(selector));
+    const shown=el=>({visibility:'visible',opacity:1,transform:'none',...(el.matches('.net-row,.net-empty,.net-legend')?{display:el.matches('.net-row')?'grid':'block'}:{})});
+    const runs=[...olds.map(el=>A(el,[shown(el),shown(el)],{duration:60000,fill:'none',easing:'linear'})),
+      ...news.map(el=>A(el,[{opacity:0},{opacity:0}],{duration:60000,fill:'none',easing:'linear'}))];
+    let done=false;
+    return ()=>{
+      if(done)return;done=true;
+      runs.forEach(run=>run?.cancel());
+      news.forEach((el,i)=>el.matches('.net-row,.net-legend')?netRowIn(el,i*120):fadeIn(el,0,280));
+    };
+  }
+
+  // Shared vocabulary for content slides.
+  const CHROME='.slide-heading,.slide-footer,.deck-progress,.mo-cursor,.net-strip';
+  function headingIn(article,delay=60){
+    const h1=$(article,'.slide-heading h1');
+    if(h1)rise(h1,delay);
+  }
+  function footerIn(article){fadeIn($(article,'.slide-footer'),500,600);}
+  function blocks(root){
+    return Array.from(root.children).filter(el=>!el.matches(CHROME)&&!el.matches('[data-reveal]:not(.is-visible)')&&!el.classList.contains('is-gone'));
+  }
+  function netIn(article,delay=200){
+    const strip=$(article,'.net-strip');
+    if(!strip)return;
+    A(strip,[{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'none'}],{duration:620,delay,easing:EASE.expo});
+  }
+  function netRowIn(row,at){
+    if(!row)return;
+    A(row,[{opacity:0,transform:'translateX(18px)',backgroundColor:'#8fafff30'},{opacity:1,transform:'none',backgroundColor:'#8fafff30',offset:.4},{opacity:1,transform:'none'}],{duration:1100,delay:at,easing:EASE.out});
+  }
+  function defaultEnter(ctx){
+    const a=ctx.article;
+    headingIn(a);
+    blocks(a).forEach((el,i)=>{
+      if(el.matches('.node'))pop(el,260+i*80);
+      else if(el.matches('.lane-line'))A(el,[{transform:'scaleX(0)'},{transform:'none'}],{duration:700,delay:260+i*80,easing:EASE.expo});
+      else fadeUp(el,240+i*90);
+    });
+    netIn(a);
+    footerIn(a);
+  }
+  function defaultReveal(ctx,el,delay=0){
+    const targets=getComputedStyle(el).display==='contents'?Array.from(el.children):[el];
+    targets.forEach((t,i)=>{
+      if(t.matches('.net-row,.net-legend'))netRowIn(t,delay+i*80);
+      else fadeUp(t,delay+i*80,{distance:22,duration:600});
+    });
+  }
+  const node=(ctx,name)=>$(ctx.article,'[data-node="'+name+'"]');
+  function hit(ctx,name,color){
+    const el=node(ctx,name);
+    if(el){el.classList.remove('is-hit');void el.offsetWidth;el.classList.add('is-hit');}
+    field()?.ring(name,color||C().blue);
+  }
+  // A request that bounces off a node: out in white, back in the outcome's colour.
+  function roundTrip(ctx,{from='browser',to='route',back=C().mock,delay=0,speed=1100,onHit,onBack}={}){
+    return field()?.packet({path:[from,to,from],colors:[C().request,back],speed,delay,
+      onLeg:leg=>{if(leg===0){hit(ctx,to,back);onHit?.();}else onBack?.();}});
+  }
+
+  // Per-step dust settings (e.g. the incident's tint), applied at once when not animating.
+  function fieldAt(slide,step){
+    const spec={...(slide.field||{})};
+    for(const [k,v] of Object.entries(slide.fieldSteps||{}))if(Number(k)<=step)Object.assign(spec,v);
+    return spec;
+  }
+  function applyField(slide,step){
+    const spec=fieldAt(slide,step);
+    field()?.tint(spec.tint||'#ffffff');
+  }
+
+  // Scenes. Anything not listed uses defaultEnter / defaultReveal.
+  const SCENES={
+    okladka:{
+      enter(ctx){
+        const a=ctx.article,kicker=$(a,'.cover-kicker'),title=$(a,'.cover-title');
+        fadeUp(kicker,120,{distance:16,duration:700});
+        rise(title,260,{stagger:130,duration:1100});
+        const [nb,nr,na]=['browser','route','api'].map(n=>node(ctx,n));
+        [nb,nr,na].forEach((el,i)=>pop(el,1250+i*140));
+        $$(a,'.lane-line').forEach((el,i)=>A(el,[{transform:'scaleX(0)'},{transform:'none'}],{duration:700,delay:1350+i*160,easing:EASE.expo}));
+        fadeUp($(a,'.cover-speaker'),1500,{distance:16});
+        fadeIn($(a,'.cover-wordmark'),1650,900);
+        netIn(a,1900);
+        const row=$(a,'.net-row');
+        A(row,[{opacity:0},{opacity:0}],{duration:3150,fill:'backwards'});
+        later(2250,()=>roundTrip(ctx,{speed:900,onBack:()=>netRowIn(row,0)}));
+        footerIn(a);
+      }
+    },
+    'siec-500-abort':{
+      enter(ctx){
+        defaultEnter(ctx);
+        const row=$(ctx.article,'.net-row[data-reveal="0"]')||$(ctx.article,'.net-row');
+        A(row,[{opacity:0},{opacity:0}],{duration:1700,fill:'backwards'});
+        later(900,()=>roundTrip(ctx,{onBack:()=>netRowIn(row,0)}));
+      },
+      reveal:{
+        1:(ctx,els)=>attempts(ctx,els,{status:'500',color:C().error,abort:false}),
+        2:(ctx,els)=>attempts(ctx,els,{status:'failed',color:C().fail,abort:true})
+      }
+    },
+    'koszyk-stan':{
+      reveal:{
+        1:(ctx,els)=>{
+          const screen=deferSwap(ctx,1,'.shot'),note=deferSwap(ctx,1,'.local-note');
+          const at=cursorClick(ctx,$(ctx.article,'[data-click="plus"]'),{delay:80});
+          later(at,()=>{screen();note();});
+        },
+        2:(ctx)=>request(ctx,2,{from:'add',to:'add'}),
+        3:(ctx)=>request(ctx,3,{from:'cart',to:'view'}),
+        4:(ctx)=>request(ctx,4,{from:'clear',to:'view'})
+      }
+    },
+    incydent:{
+      enter(ctx){
+        defaultEnter(ctx);
+        const prompt=$(ctx.article,'.term-prompt .typed');
+        typeText(prompt,{delay:700,speed:16});
+      },
+      reveal:{
+        1:(ctx,els)=>{
+          const [call,out]=els;
+          fadeUp(call,60,{distance:10});
+          if(out){A(out,[{opacity:0},{opacity:0}],{duration:900,fill:'backwards'});later(900,()=>{fadeUp(out,0,{distance:6});});}
+        },
+        2:(ctx,els)=>{
+          const a=ctx.article,route=node(ctx,'route');
+          els.forEach(el=>A(el,[{opacity:0},{opacity:0}],{duration:1500,fill:'backwards'}));
+          field()?.packet({path:['browser','route','api'],colors:[C().request,C().real],speed:820,
+            onLeg:leg=>{
+              if(leg===0){field()?.ring('route',C().error,{radius:60});A(route,[{transform:'translate(-50%,-50%)'},{transform:'translate(-50%,-50%) translateX(-6px)'},{transform:'translate(-50%,-50%) translateX(6px)'},{transform:'translate(-50%,-50%)'}],{duration:240,fill:'none'});}
+              else{
+                shake(a,{amount:14,duration:340});
+                field()?.burst('api',C().error,{n:22,reach:150});
+                field()?.tint('#ff5c7c');
+                els.forEach((el,i)=>el.matches('.net-row')?netRowIn(el,i*120):fadeUp(el,150+i*120,{distance:16}));
+              }
+            }});
+        }
+      }
+    },
+    'guard-zakres':{
+      reveal:{
+        1:(ctx,els)=>{
+          els.forEach(el=>A(el,[{opacity:0},{opacity:0}],{duration:1200,fill:'backwards'}));
+          roundTrip(ctx,{to:'spec',back:C().mock,onBack:()=>els.forEach((el,i)=>el.matches('.net-row')?netRowIn(el,0):fadeUp(el,i*90))});
+        },
+        2:(ctx,els)=>{
+          els.forEach(el=>A(el,[{opacity:0},{opacity:0}],{duration:2200,fill:'backwards'}));
+          field()?.packet({path:['browser','spec','guard','browser'],colors:[C().request,C().request,C().guard],speed:900,
+            onLeg:leg=>{
+              if(leg===0)hit(ctx,'spec','#9ca3af');
+              if(leg===1){
+                const g=node(ctx,'guard');
+                // The one stop of a write: rings, sparks and the guard lighting up.
+                [0,140,280].forEach((d,i)=>field()?.ring('guard',C().guard,{radius:90+i*40,width:5-i,delay:d/1000}));
+                field()?.burst('guard',C().guard,{n:20,reach:120});
+                A(g,[{boxShadow:'0 0 0 0 #f59e0b00'},{boxShadow:'0 0 0 18px #f59e0b55',offset:.35},{boxShadow:'0 0 0 34px #f59e0b00'}],{duration:900,fill:'none'});
+                els.forEach((el,i)=>el.matches('.net-row,.net-legend')?netRowIn(el,i*140):fadeUp(el,200+i*120));
+              }
+            }});
+        },
+        3:(ctx,els)=>scoped(ctx,els,{label:'continue()',path:['browser','spec',{node:'stack',side:'right',dx:60,dy:150},'api']}),
+        4:(ctx,els)=>scoped(ctx,els,{label:'POST /cart/items',path:['browser',{node:'stack',side:'right',dx:40,dy:-150},{node:'stack',side:'right',dx:90,dy:230},'api'],skipSpec:true})
+      }
+    }
+  };
+  // A click in the real app sends a request to the stateful mock: the memory changes when the request arrives,
+  // the screen and the Network row when the response comes back.
+  function request(ctx,step,{from,to}){
+    const memory=deferSwap(ctx,step,'.mem-state'),screen=deferSwap(ctx,step,'.shot,.app-url>span'),net=deferSwap(ctx,step,'.net-row,.net-empty');
+    const at=cursorClick(ctx,$(ctx.article,'[data-click="'+from+'"]'),{delay:80});
+    later(at,()=>field()?.packet({path:[from,{node:'route',side:'left'},to],colors:[C().request,C().mock],speed:1150,
+      onLeg:leg=>{
+        if(leg===0){field()?.ring({node:'route',side:'left'},C().mock);memory();}
+        else{screen();net();field()?.ring(to,C().mock,{radius:46});}
+      }}));
+  }
+  // Four attempts, then the error view: the same screen for 500 and abort, different evidence for the test.
+  function attempts(ctx,els,{color,abort}){
+    const a=ctx.article,loading=$(a,'.shot-temp'),row=els.find(el=>el.matches('.net-row')),cards=els.filter(el=>!el.matches('.net-row,.shot'));
+    A(loading,[{opacity:1},{opacity:1,offset:.9},{opacity:0}],{duration:2800,fill:'none',easing:'linear'});
+    const counter=row?.querySelector('.net-count');
+    if(row)netRowIn(row,560);
+    if(counter){counter.dataset.final=counter.dataset.final||counter.textContent;counter.textContent='×1';}
+    cards.forEach(el=>A(el,[{opacity:0},{opacity:0}],{duration:2600,fill:'backwards'}));
+    for(let i=0;i<4;i++){
+      later(i*560,()=>{
+        if(counter)counter.textContent='×'+(i+1);
+        if(abort)field()?.packet({path:['browser','route'],colors:[C().request],speed:1200,end:'die',onLeg:()=>field()?.ring('route',C().fail,{radius:40})});
+        else roundTrip(ctx,{back:color,speed:1300});
+      });
+    }
+    later(2600,()=>cards.forEach((el,i)=>fadeUp(el,i*100)));
+  }
+  // Requests the guard never sees: continue() from a handler above it, or an endpoint outside its list.
+  function scoped(ctx,els,{label,path,skipSpec=false}){
+    els.forEach(el=>A(el,[{opacity:0},{opacity:0}],{duration:1900,fill:'backwards'}));
+    field()?.packet({path,colors:[C().request,C().request,C().real,C().real],speed:900,
+      onLeg:leg=>{
+        if(leg===0&&!skipSpec)hit(ctx,'spec','#9ca3af');
+        if(leg===path.length-2){
+          field()?.burst('api',C().real,{n:12,reach:90});
+          els.forEach((el,i)=>el.matches('.net-row,.net-legend')?netRowIn(el,i*140):fadeUp(el,120+i*120));
+        }
+      }});
+  }
+
+  function transitionFor(prev,next){
+    if(!prev||!next||prev.id===next.id)return {type:'none'};
+    return {type:prev.chapter===next.chapter?'morph':'cut'};
+  }
+  function enter(slide,article,{play=false,source='jump',previous=null,index=0}={}){
+    stop();
+    const ctx={slide,article,index,source,play,step:Number(article.dataset.revealIndex)||0};
+    current=ctx;
+    applyField(slide,ctx.step);
+    const scene=SCENES[slide.id]||{};
+    if(!play)return;
+    if(transitionFor(previous&&global.MOCK_DECK?.slides[Number(previous.dataset.slideIndex)],slide).type==='cut')fadeIn(article,0,380);
+    (scene.enter||defaultEnter)(ctx);
+  }
+  function reveal(slide,article,step,previousStep){
+    const ctx=current;
+    if(!ctx||ctx.article!==article||ctx.slide.id!==slide.id||step===previousStep)return;
+    stopStep(ctx);
+    ctx.step=step;
+    const reduce=doc().documentElement.dataset.motion==='reduce'||doc().body.classList.contains('editing-text');
+    if(step<previousStep||reduce){applyField(slide,step);return;}
+    const scene=SCENES[slide.id]||{};
+    for(let s=previousStep+1;s<=step;s++){
+      const els=$$(article,'[data-reveal="'+s+'"]');
+      if(scene.reveal?.[s])scene.reveal[s](ctx,els);
+      else{els.forEach(el=>defaultReveal(ctx,el));applyField(slide,s);}
+    }
+  }
+  function settle(){}
+  function useViewTransition(previous,next,source){
+    const root=doc().documentElement;
+    root.classList.remove('mo-vt');
+    if(source!=='next'||!doc().startViewTransition||transitionFor(previous,next).type!=='morph')return false;
+    root.classList.add('mo-vt');
+    return true;
+  }
+  function endViewTransition(){doc().documentElement.classList.remove('mo-vt');}
+  const pausedWhileHidden=new Set();
+  function setHidden(hidden){
+    if(hidden)doc().getAnimations().forEach(run=>{if(run.playState==='running'&&scripted(run)){run.pause();pausedWhileHidden.add(run);}});
+    else{pausedWhileHidden.forEach(run=>{if(run.playState==='paused')run.play();});pausedWhileHidden.clear();}
+  }
+  global.DECK_MOTION={enter,reveal,stop,settle,useViewTransition,endViewTransition,setHidden,transitionFor,fieldAt};
+})(typeof window==='undefined'?globalThis:window);

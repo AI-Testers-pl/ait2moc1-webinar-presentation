@@ -1,0 +1,14 @@
+{
+  "name": "mock-webinar-presentation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline webinar deck: Mockowanie API w erze agentów AI (AI_Testers)",
+  "scripts": {
+    "test": "node --test scripts/test-navigation.mjs scripts/test-editor.mjs scripts/test-field.mjs",
+    "validate": "node scripts/validate-deck.mjs",
+    "capture": "node scripts/capture-app.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1"
+  }
+}

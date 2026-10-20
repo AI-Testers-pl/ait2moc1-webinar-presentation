@@ -1,0 +1,22 @@
+/* Motion layer. Decorative elements are aria-hidden and never needed to read a slide. */
+html[data-motion="normal"] .reveal,html[data-motion="normal"] .until{transition:none}
+
+/* The clip margin keeps Polish accents and descenders visible without changing line spacing. */
+.mo-line{display:block;overflow:clip;overflow-clip-margin:.26em}
+.mo-line-i{display:block}
+.mo-caret{display:inline-block;width:3px;height:1.05em;margin-left:3px;vertical-align:-.18em;background:currentColor;animation:mo-caret 1s steps(1) infinite}
+@keyframes mo-caret{50%{opacity:0}}
+.mo-cursor{position:absolute;left:0;top:0;z-index:60;width:42px;overflow:visible;pointer-events:none;filter:drop-shadow(0 4px 10px #000a)}
+
+/* View Transitions: inside a chapter shared pieces glide instead of being redrawn. */
+.mo-vt .slide-heading{view-transition-name:mo-heading}
+.mo-vt .net-strip{view-transition-name:mo-net}
+.mo-vt .code-window{view-transition-name:mo-code}
+.mo-vt .app-frame{view-transition-name:mo-app}
+.mo-vt .deck-progress{view-transition-name:mo-progress}
+::view-transition-group(*){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root){animation-duration:.22s}
+::view-transition-new(root){animation-duration:.34s}
+
+/* Reduced motion: every state is shown at once. */
+html[data-motion="reduce"] .app-spinner{animation:none}
