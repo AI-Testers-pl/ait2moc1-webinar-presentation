@@ -344,12 +344,12 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .about-halo{position:absolute;left:50%;top:80px;width:560px;height:560px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#8fafff33,transparent 65%)}
 
 /* Hook: one large real screen at a time, the previous one slides away. */
-.hook-cap{position:absolute;left:125px;top:250px;width:520px;z-index:3}
+.hook-cap{position:absolute;left:125px;top:280px;width:520px;z-index:3}
 .hook-count{display:block;margin-bottom:18px;font-size:26px;font-weight:700;letter-spacing:.12em;color:var(--dim)}
 .hook-line{font-size:66px;font-weight:800;line-height:1.08;text-wrap:balance}
-.hook-scene{position:absolute;left:700px;top:170px;width:1095px;margin:0;z-index:3}
+.hook-scene{position:absolute;left:700px;top:206px;width:1095px;margin:0;z-index:3}
 .hook-scene.reveal,.hook-cap.reveal{transform:none}
-.hook-punch{position:absolute;left:125px;top:620px;width:520px;z-index:4}
+.hook-punch{position:absolute;left:125px;top:650px;width:520px;z-index:4}
 .hook-punch .statement{font-size:40px;line-height:1.2;text-align:left;color:var(--logo-blue)}
 
 /* Agenda: eight stops of one request's trip. */
@@ -369,7 +369,7 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .bar{display:block;width:100%;height:calc(var(--h)*440px);min-height:6px;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#8fafff,#3b82f6);transform-origin:bottom}
 .bar.barc-green{background:linear-gradient(180deg,#34d399,#059669)}.bar.barc-amber{background:linear-gradient(180deg,#fcd34d,#f59e0b)}
 .bar-col span{font-family:var(--mono);font-size:21px;color:var(--dim)}
-.bars-cap{position:absolute;left:0;top:610px;font-size:24px;color:var(--dim)}
+.bars-cap{position:absolute;left:0;top:590px;width:1050px;padding-top:16px;border-top:2px solid #424242;text-align:center;font-size:30px;font-weight:600;letter-spacing:.02em;color:var(--dim)}
 .tiles{position:absolute;right:0;top:30px;width:540px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .tile{display:grid;gap:4px;padding:26px 28px;border-radius:18px;background:var(--card);border-top:6px solid var(--blue)}
 .tile b{font-size:76px;font-weight:800;line-height:1}

@@ -1,6 +1,6 @@
 # Mockowanie API w erze agentów AI
 
-Prezentacja na webinar AI_Testers 2: 68 slajdów, 189 stanów, 79,5 minuty treści i slajd „Pytania” na około 10 minut Q&A.
+Prezentacja na webinar AI_Testers 2: 68 slajdów, 186 stanów, 79,5 minuty treści i slajd „Pytania” na około 10 minut Q&A.
 
 ## Uruchomienie
 

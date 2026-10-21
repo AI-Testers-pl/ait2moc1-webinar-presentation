@@ -213,12 +213,12 @@
           '<img class="about-ait reveal" data-reveal="2" src="assets/brand/aitesters-wordmark.png" alt="AI_Testers"></div>'+
         '<div class="about-portrait" aria-hidden="true"><i class="about-halo"></i><img src="assets/about/arek-cutout.png" alt=""></div>'},
     {id:'hak',chapter:0,title:'Serwer zwraca 500',layout:'hook',seconds:90,reveals:3,net:true,field:{density:'sparse',calm:.5},
-      point:'Stany, które na żywym backendzie trzeba wyprosić, w teście ustawiamy na żądanie.',
-      notes:'Otwieram zdaniami z opisu kursu. To prawdziwe ekrany aplikacji z kursu, a stany ustawiły mocki page.route(). Pasek Network pokazuje, co odpowiedział mock.\nSerwer zwraca 500.\nKlik. Żądanie utyka. Mock trzyma odpowiedź, a aplikacja pokazuje ładowanie.\nKlik. Lista produktów przychodzi pusta. Mock oddaje pustą tablicę.\nKlik. Na żywym backendzie każdą z tych sytuacji trzeba wyprosić, wybłagać albo poczekać, aż zdarzy się sama. W teście ustawiasz ją na żądanie.',
+      point:'Stany, które na prawdziwym backendzie ciężko otrzymać, w teście ustawiamy na żądanie.',
+      notes:'Otwieram zdaniami z opisu kursu. To prawdziwe ekrany aplikacji z kursu, a stany ustawiły mocki page.route(). Pasek Network pokazuje, co odpowiedział mock.\nSerwer zwraca 500.\nKlik. Żądanie utyka. Mock trzyma odpowiedź, a aplikacja pokazuje ładowanie.\nKlik. Lista produktów przychodzi pusta. Mock oddaje pustą tablicę.\nKlik. Na prawdziwym backendzie ciężko takie stany otrzymać. Trzeba je wywołać albo poczekać, aż zdarzą się same. W teście ustawiasz ją na żądanie.',
       html:[['Serwer zwraca 500.','products-error',null,1,{x:336,y:287,w:912,h:122}],['Żądanie utyka na trzy sekundy.','products-loading',1,2,{x:336,y:287,w:912,h:122}],['Lista produktów przychodzi pusta.','products-empty',2,null,'empty']]
           .map(([t,shot,at,until,region],i)=>'<div class="hook-cap '+cls(at,until)+'"'+steps(at,until)+'><span class="hook-count">'+(i+1)+' / 3</span><p class="hook-line" data-edit>'+t+'</p></div>'+
             '<figure class="hook-scene '+cls(at,until)+'"'+steps(at,until)+'>'+shotFrame(shot,{spots:typeof region==='string'?zoomKey(shot,region,{x:40,y:470,scale:1.25}):zoom(shot,region,{x:40,y:440,scale:1.3})})+'</figure>').join('')+
-        reveal(3,statement('Na żywym backendzie trzeba je wyprosić. W teście ustawiasz je na żądanie.'),'hook-punch')+
+        reveal(3,statement('Na prawdziwym backendzie ciężko takie stany otrzymać. W teście ustawiasz je na żądanie.'),'hook-punch')+
         netStrip([netRow({m:'GET',p:'/api/v1/products',s:'500',src:'mock',until:1}),netRow({m:'GET',p:'/api/v1/products',s:'',src:'mock',at:1,until:2,note:'odpowiedź wstrzymana'}),
           netRow({m:'GET',p:'/api/v1/products',s:'200',src:'mock',at:2,note:'pusta tablica []'})])},
     {id:'cena',chapter:0,title:'Ta kontrola ma swoją cenę',layout:'grid',seconds:60,reveals:2,field:{density:'sparse',calm:.5},

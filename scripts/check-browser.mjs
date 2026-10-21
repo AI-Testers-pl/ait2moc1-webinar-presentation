@@ -33,6 +33,8 @@ const audit=()=>{
     const a=box(blocks[i]),b=box(blocks[j]);
     const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
     if(ox>4&&oy>4)issues.push('overlap: '+blocks[i].className.split(' ')[0]+' × '+blocks[j].className.split(' ')[0]);
+    // The Network strip floats in the corner, so it keeps clear air around it.
+    else if((blocks[i].matches('.net-strip')||blocks[j].matches('.net-strip'))&&ox>-24&&oy>-24)issues.push('too close to the Network strip: '+blocks[i].className.split(' ')[0]+' × '+blocks[j].className.split(' ')[0]);
   }
   for(const el of slide.querySelectorAll('pre.code-small,pre.code-body'))
     if(visible(el)&&el.scrollWidth>el.clientWidth+2)issues.push('clipped code: '+el.textContent.trim().slice(0,40));
