@@ -50,6 +50,11 @@
       if(value!==null)el.dataset.state=value;
       if(el.classList.contains('code-window'))focusLines(el,full?'all':value);
     });
+    // The line of a phases strip fills up to the last visible phase.
+    root.querySelectorAll('.phases:not(.is-fixed)').forEach(el=>{
+      const all=Array.from(el.querySelectorAll('.phase')),shown=all.filter(p=>!p.classList.contains('reveal')||p.classList.contains('is-visible')).length;
+      el.style.setProperty('--fill',all.length>1?((shown-1)/(all.length-1)).toFixed(3):'1');
+    });
     document.querySelector('#slideCounter').textContent=(index+1)+' / '+slides.length+(slide.reveals?' · '+step+'/'+slide.reveals:'');
     previous.disabled=index===0&&step===0;
     next.disabled=index===slides.length-1&&step===(slide.reveals||0);
@@ -78,11 +83,18 @@
     host.innerHTML='<article class="'+classes+'" data-slide-id="'+slide.id+'" data-slide-index="'+index+'" data-reveal-index="0">'+
       slide.html+'<footer class="slide-footer"><span class="domain"><i></i>aitesters.pl</span><span class="slide-number">'+String(index+1).padStart(2,'0')+' / '+slides.length+'</span></footer>'+
       '<div class="deck-progress" style="--progress:'+((index+1)/slides.length*100)+'%" aria-hidden="true"></div></article>';
+    keepShortWords(article());
     window.DECK_EDITOR.bindSlide(host,slide.id);
     syncReveals(false);fitStage();
     window.DECK_FIELD?.scene(slide.field||{},{instant:!play,frozen:editing()||reduced()});
     window.DECK_MOTION?.enter(slide,article(),{play,source,previous:shown,index});
     drawFrame=requestAnimationFrame(()=>{drawFrame=0;window.DECK_MOTION?.settle?.(slide,article(),nav.state().step);});
+  }
+  // Polish typography: a one-letter word (i, w, z, o, a, u) never ends a line. Code stays untouched.
+  function keepShortWords(root){
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('pre,code,.mono,.terminal,.net-strip,.chip-s,.verb')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+    nodes.forEach(n=>{const t=n.textContent.replace(/(^|[\s(„])([aiouwzAIOUWZ]) /g,'$1$2\u00a0');if(t!==n.textContent)n.textContent=t;});
   }
   function show(index,step=0,source='jump'){
     const before=nav.state();nav.show(index,step);

@@ -9,6 +9,7 @@
     "capture": "node scripts/capture-app.mjs"
   },
   "devDependencies": {
+    "@faker-js/faker": "10.5.0",
     "playwright-core": "1.62.1"
   }
 }

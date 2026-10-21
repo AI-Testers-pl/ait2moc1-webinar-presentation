@@ -170,6 +170,118 @@ window.APP_SHOTS={
      "h": 44
     }
    }
+  },
+  "products-200": {
+   "file": "assets/app/products-200.jpg",
+   "url": "aitesters.byst.re/products",
+   "boxes": {
+    "summary": {
+     "x": 964,
+     "y": 188,
+     "w": 251,
+     "h": 46
+    }
+   }
+  },
+  "products-empty": {
+   "file": "assets/app/products-empty.jpg",
+   "url": "aitesters.byst.re/products",
+   "boxes": {
+    "empty": {
+     "x": 336,
+     "y": 489,
+     "w": 912,
+     "h": 134
+    },
+    "summary": {
+     "x": 983,
+     "y": 188,
+     "w": 232,
+     "h": 46
+    }
+   }
+  },
+  "login-401": {
+   "file": "assets/app/login-401.jpg",
+   "url": "aitesters.byst.re/login",
+   "boxes": {}
+  },
+  "details-out-of-stock": {
+   "file": "assets/app/details-out-of-stock.jpg",
+   "url": "aitesters.byst.re/products/1",
+   "boxes": {
+    "stock": {
+     "x": 969,
+     "y": 414,
+     "w": 235,
+     "h": 20
+    },
+    "add": {
+     "x": 710,
+     "y": 466,
+     "w": 493,
+     "h": 44
+    }
+   }
+  },
+  "checkout-filled": {
+   "file": "assets/app/checkout-filled.jpg",
+   "url": "aitesters.byst.re/checkout",
+   "boxes": {
+    "submit": {
+     "x": 78,
+     "y": 856,
+     "w": 1124,
+     "h": 44
+    }
+   }
+  },
+  "checkout-processing": {
+   "file": "assets/app/checkout-processing.jpg",
+   "url": "aitesters.byst.re/checkout",
+   "boxes": {
+    "submit": {
+     "x": 78,
+     "y": 356,
+     "w": 1124,
+     "h": 44
+    }
+   }
+  },
+  "checkout-guard": {
+   "file": "assets/app/checkout-guard.jpg",
+   "url": "aitesters.byst.re/checkout",
+   "boxes": {
+    "submit": {
+     "x": 78,
+     "y": 358,
+     "w": 1124,
+     "h": 44
+    }
+   }
+  },
+  "admin-dashboard": {
+   "file": "assets/app/admin-dashboard.jpg",
+   "url": "aitesters.byst.re/admin",
+   "boxes": {}
+  },
+  "admin-products": {
+   "file": "assets/app/admin-products.jpg",
+   "url": "aitesters.byst.re/admin/products",
+   "boxes": {}
+  },
+  "admin-orders": {
+   "file": "assets/app/admin-orders.jpg",
+   "url": "aitesters.byst.re/admin/orders",
+   "boxes": {}
+  },
+  "admin-inventory": {
+   "file": "assets/app/admin-inventory.jpg",
+   "url": "aitesters.byst.re/admin/inventory",
+   "boxes": {}
   }
+ },
+ "alerts": {
+  "checkout-guard": "Failed to create order. Please try again."
  }
 };

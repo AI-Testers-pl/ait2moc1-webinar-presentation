@@ -34,6 +34,8 @@ const audit=()=>{
     const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
     if(ox>4&&oy>4)issues.push('overlap: '+blocks[i].className.split(' ')[0]+' × '+blocks[j].className.split(' ')[0]);
   }
+  for(const el of slide.querySelectorAll('pre.code-small,pre.code-body'))
+    if(visible(el)&&el.scrollWidth>el.clientWidth+2)issues.push('clipped code: '+el.textContent.trim().slice(0,40));
   for(const el of slide.querySelectorAll('h1,h2,p,.net-row .p,.code-line,.term-prompt'))
     if(visible(el)&&(el.scrollWidth>el.clientWidth+2&&getComputedStyle(el).overflowX!=='visible'))issues.push('clipped text: '+el.textContent.trim().slice(0,40));
   return issues;

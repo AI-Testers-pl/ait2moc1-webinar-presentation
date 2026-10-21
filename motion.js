@@ -45,6 +45,25 @@
   function hold(el,ms){return A(el,[{visibility:'visible',opacity:1,transform:'none'},{visibility:'visible',opacity:1,transform:'none'}],{duration:ms,fill:'none',easing:'linear'});}
   function appear(el,at){return A(el,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,delay:at,easing:EASE.expo});}
 
+  function countUp(el,to,{from=0,duration=1100,delay=0}={}){
+    if(!el)return;
+    el.dataset.final=el.dataset.final||el.textContent;
+    el.textContent=String(from);
+    const begin=performance.now()+delay,id=session;
+    const step=now=>{
+      if(id!==session)return;
+      const t=Math.min(1,Math.max(0,(now-begin)/duration)),e=1-Math.pow(1-t,3);
+      el.textContent=String(Math.round(from+(to-from)*e));
+      if(t<1)requestAnimationFrame(step);else el.textContent=el.dataset.final;
+    };
+    requestAnimationFrame(step);
+  }
+  function scaleIn(el,delay=0,{origin='center'}={}){
+    if(!el)return null;
+    el.style.transformOrigin=origin;
+    return A(el,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'none'}],{duration:480,delay,easing:EASE.out});
+  }
+
   // Text: lines rise from behind a mask.
   function splitLines(el){
     if(!el)return [];
@@ -200,6 +219,100 @@
         footerIn(a);
       }
     },
+    agenda:{
+      enter(ctx){
+        defaultEnter(ctx);
+        const stops=$$(ctx.article,'.stop');
+        stops.forEach((el,i)=>fadeUp(el,300+i*90,{distance:18}));
+        later(1300,()=>field()?.packet({path:stops.map((_,i)=>'stop-'+i),colors:stops.map((_,i)=>i===7?C().error:C().request),speed:1400,
+          onLeg:leg=>field()?.ring('stop-'+(leg+1),leg===6?C().error:C().blue,{radius:50})}));
+      }
+    },
+    przechwycenie:{
+      enter(ctx){defaultEnter(ctx);later(1000,()=>field()?.packet({path:['browser','route','api','route','browser'],colors:[C().request,C().request,C().blue,C().blue],speed:1300}));},
+      reveal:{
+        // The first strong moment of the deck: the request is caught at page.route().
+        1:(ctx,els)=>{
+          els.forEach(el=>el.matches('.net-row')?A(el,[{opacity:0},{opacity:0}],{duration:900,fill:'backwards'}):fadeUp(el,0,{distance:14}));
+          field()?.packet({path:['browser','route','browser'],colors:[C().request,C().mock],speed:900,onLeg:leg=>{
+            if(leg===0){
+              [0,120,240].forEach((d,i)=>field()?.ring('route',C().mock,{radius:80+i*45,width:5-i,delay:d/1000}));
+              field()?.burst('route',C().mock,{n:22,reach:140});
+              const r=node(ctx,'route');A(r,[{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(1.12)',offset:.35},{transform:'translate(-50%,-50%) scale(1)'}],{duration:520,fill:'none'});
+              els.filter(el=>el.matches('.net-row')).forEach(el=>netRowIn(el,0));
+            }
+          }});
+        },
+        2:(ctx,els)=>{
+          els.forEach(el=>el.matches('.net-row')?A(el,[{opacity:0},{opacity:0}],{duration:1500,fill:'backwards'}):fadeUp(el,0,{distance:14}));
+          field()?.packet({path:['browser','route','lower','route','browser'],colors:[C().request,'#9ca3af',C().mock,C().mock],speed:1000,onLeg:leg=>{
+            if(leg===0)hit(ctx,'route','#9ca3af');
+            if(leg===1){hit(ctx,'lower',C().mock);els.filter(el=>el.matches('.net-row')).forEach(el=>netRowIn(el,0));}
+          }});
+        },
+        3:(ctx,els)=>{
+          els.forEach(el=>el.matches('.net-row')?A(el,[{opacity:0},{opacity:0}],{duration:1400,fill:'backwards'}):fadeUp(el,0,{distance:14}));
+          field()?.packet({path:['browser','route','api','browser'],colors:[C().request,C().real,C().real],bend:0,speed:1100,onLeg:leg=>{
+            if(leg===0)hit(ctx,'route','#9ca3af');
+            if(leg===1){field()?.burst('api',C().real,{n:12,reach:90});els.filter(el=>el.matches('.net-row')).forEach(el=>netRowIn(el,0));}
+          }});
+        }
+      }
+    },
+    har:{
+      enter(ctx){defaultEnter(ctx);later(900,()=>field()?.packet({path:['browser','rec','api','rec','browser'],colors:[C().request,C().request,C().blue,C().blue],speed:1200,onLeg:leg=>{if(leg===0||leg===2)field()?.ring('rec',C().error,{radius:50});}}));},
+      reveal:{1:(ctx,els)=>{els.forEach(el=>defaultReveal(ctx,el));field()?.packet({path:['browser','rec','browser'],colors:[C().request,C().mock],speed:1100,onLeg:leg=>{if(!leg)field()?.ring('rec',C().mock,{radius:50});}});}}
+    },
+    pociag:{
+      enter(ctx){
+        defaultEnter(ctx);
+        const atts=$$(ctx.article,'.att'),hides=atts.map(el=>A(el,[{opacity:0},{opacity:0}],{duration:60000,fill:'none'}));
+        const show=i=>{hides[i]?.cancel();scaleIn(atts[i]);};
+        [0,1,2].forEach(i=>later(900+i*800,()=>{
+          if(i<2)field()?.packet({path:['browser','route'],colors:[C().request],speed:1300,end:'die',onLeg:()=>{field()?.ring('route',C().fail,{radius:44});show(i);}});
+          else field()?.packet({path:['browser','route','browser'],colors:[C().request,C().mock],speed:1300,onLeg:leg=>{if(!leg){hit(ctx,'route',C().mock);show(2);}}});
+        }));
+      }
+    },
+    lifo:{
+      reveal:{
+        1:(ctx,els)=>{
+          els.forEach(el=>defaultReveal(ctx,el));
+          const id=field()?.packet({path:['browser',{node:'gate',side:'top'}],colors:[C().request],speed:900,hold:true,onLeg:()=>hit(ctx,'gate',C().guard)});
+          later(1800,()=>field()?.release(id,{path:[{node:'cart',side:'top'},{node:'cart',side:'top'},'browser'],colors:[C().request,C().mock,C().mock],onLeg:leg=>{if(leg===0)hit(ctx,'cart',C().mock);}}));
+        },
+        2:(ctx,els)=>{
+          els.forEach(el=>defaultReveal(ctx,el));
+          later(500,()=>field()?.packet({path:['browser',{node:'cart2',side:'top'},'browser'],colors:[C().request,C().mock],speed:900,onLeg:leg=>{if(!leg)hit(ctx,'cart2',C().mock);}}));
+        }
+      }
+    },
+    sharding:{
+      enter(ctx){
+        defaultEnter(ctx);
+        later(900,()=>[1,2,3,4].forEach(i=>field()?.packet({path:['qg',{node:'shard-'+i,side:'left'},{node:'shard-'+i,side:'right'},'merge','report'],colors:[C().request,C().blue,C().mock,C().mock],speed:1100,delay:i*140})));
+      }
+    },
+    warstwy:{
+      reveal:{
+        4:(ctx,els)=>{
+          els.forEach(el=>defaultReveal(ctx,el));
+          const layers=[0,1,2,3].map(i=>({node:'layer-'+i,side:'right',dx:40}));
+          field()?.packet({path:[{node:'layer-0',side:'right',dx:40,dy:-60},...layers],colors:[C().request,C().request,C().request,C().guard],speed:700,onLeg:leg=>{
+            if(leg===3){[0,140].forEach((d,i)=>field()?.ring({node:'layer-3',side:'right',dx:40},C().guard,{radius:70+i*40,delay:d/1000}));field()?.burst({node:'layer-3',side:'right',dx:40},C().guard,{n:16,reach:100});}
+          }});
+        }
+      }
+    },
+    quiz:{enter(ctx){defaultEnter(ctx);$$(ctx.article,'.qdot').forEach((d,i)=>scaleIn(d,200+i*14));}},
+    'faker-dane':{
+      enter(ctx){
+        defaultEnter(ctx);
+        const pools={description:["'Ergonomic Steel Chair…'","'Handcrafted Cotton Ball…'","'Sleek Bronze Lamp…'","'Rustic Granite Mouse…'"],stockQuantity:['137','12','188','0','64'],category:["'Gaming'","'Books'","'Audio'","'Home & Kitchen'","'Wearables'"]};
+        let n=0;const tick=()=>{n++;for(const [k,list] of Object.entries(pools)){const v=$(ctx.article,'[data-field="'+k+'"]');if(v){v.textContent=list[n%list.length];A(v,[{opacity:.2},{opacity:1}],{duration:300,fill:'none'});}}later(1100,tick);};
+        later(1200,tick);
+      }
+    },
     'siec-500-abort':{
       enter(ctx){
         defaultEnter(ctx);
@@ -210,6 +323,13 @@
       reveal:{
         1:(ctx,els)=>attempts(ctx,els,{status:'500',color:C().error,abort:false}),
         2:(ctx,els)=>attempts(ctx,els,{status:'failed',color:C().fail,abort:true})
+      }
+    },
+    'koszyk-kod':{
+      reveal:{
+        1:(ctx)=>handlerStep(ctx,1,{from:{node:'post',side:'right'},to:{node:'items',side:'left'},arrive:'.chip'}),
+        2:(ctx)=>handlerStep(ctx,2,{from:{node:'get',side:'right'},to:{node:'items',side:'left'},back:'.resp'}),
+        3:(ctx)=>handlerStep(ctx,3,{from:{node:'delete',side:'left'},to:{node:'items',side:'right'},arrive:'.chip,.hcard-get .resp',back:'.hcard-delete .resp'})
       }
     },
     'koszyk-stan':{
@@ -278,6 +398,16 @@
       }
     }
   };
+  // A handler card appears, sends its request into the closure and gets the new state back.
+  function handlerStep(ctx,step,{from,to,arrive,back}){
+    fadeUp($(ctx.article,'[data-reveal="'+step+'"].hcard-wrap'),0,{distance:20});
+    const onArrive=arrive?deferSwap(ctx,step,arrive):null,onBack=back?deferSwap(ctx,step,back):null;
+    later(450,()=>field()?.packet({path:[from,to,from],colors:[C().request,C().mock],speed:900,
+      onLeg:leg=>{
+        if(leg===0){field()?.ring(to,C().mock,{radius:60});onArrive?.();}
+        else onBack?.();
+      }}));
+  }
   // A click in the real app sends a request to the stateful mock: the memory changes when the request arrives,
   // the screen and the Network row when the response comes back.
   function request(ctx,step,{from,to}){
@@ -319,6 +449,33 @@
       }});
   }
 
+  // Scenes shared by a layout.
+  const LAYOUTS={
+    chapter:{enter(ctx){
+      const a=ctx.article;
+      fadeUp($(a,'.ch-num'),100,{distance:20,duration:800});
+      rise($(a,'.ch-title'),260,{stagger:120,duration:1000});
+      fadeUp($(a,'.ch-sub'),700);
+      $$(a,'.ch-lessons .chip-s').forEach((c,i)=>fadeUp(c,900+i*80,{distance:12}));
+      fadeIn($(a,'.cover-wordmark'),1100,800);footerIn(a);
+    }},
+    stats:{enter(ctx){
+      defaultEnter(ctx);
+      $$(ctx.article,'.bar').forEach((b,i)=>A(b,[{transform:'scaleY(0)'},{transform:'none'}],{duration:900,delay:300+i*110,easing:EASE.expo}));
+      $$(ctx.article,'.bar-value').forEach((v,i)=>countUp(v,Number(v.dataset.count),{delay:300+i*110,duration:900}));
+    }},
+    statement:{enter(ctx){const st=$(ctx.article,'.statement');rise(st,120,{stagger:140,duration:1000});fadeIn($(ctx.article,'.thanks-sub'),700);fadeIn($(ctx.article,'.cover-wordmark'),900,800);footerIn(ctx.article);}},
+    quote:{enter(ctx){fadeUp($(ctx.article,'.quote'),150,{distance:30,duration:900});footerIn(ctx.article);}},
+    final:{enter(ctx){fadeUp($(ctx.article,'.quote'),150,{distance:30,duration:1000});fadeIn($(ctx.article,'.cover-wordmark'),900,900);footerIn(ctx.article);}},
+    about:{enter(ctx){
+      const a=ctx.article;
+      fadeUp($(a,'.about-copy'),120,{distance:20});
+      A($(a,'.about-portrait img'),[{opacity:0,transform:'translateX(-50%) translateY(40px)'},{opacity:1,transform:'translateX(-50%)'}],{duration:1000,delay:300,easing:EASE.expo});
+      scaleIn($(a,'.about-halo'),400);fadeUp($(a,'.about-logos'),600);footerIn(a);
+    }},
+    skills:{enter(ctx){defaultEnter(ctx);$$(ctx.article,'.skill i').forEach((b,i)=>A(b,[{transform:'scaleX(0)'},{transform:'none'}],{duration:800,delay:300+i*90,easing:EASE.expo}));}},
+    loop:{}
+  };
   function transitionFor(prev,next){
     if(!prev||!next||prev.id===next.id)return {type:'none'};
     return {type:prev.chapter===next.chapter?'morph':'cut'};
@@ -328,7 +485,7 @@
     const ctx={slide,article,index,source,play,step:Number(article.dataset.revealIndex)||0};
     current=ctx;
     applyField(slide,ctx.step);
-    const scene=SCENES[slide.id]||{};
+    const scene=SCENES[slide.id]||LAYOUTS[slide.layout]||{};
     if(!play)return;
     if(transitionFor(previous&&global.MOCK_DECK?.slides[Number(previous.dataset.slideIndex)],slide).type==='cut')fadeIn(article,0,380);
     (scene.enter||defaultEnter)(ctx);
@@ -340,7 +497,7 @@
     ctx.step=step;
     const reduce=doc().documentElement.dataset.motion==='reduce'||doc().body.classList.contains('editing-text');
     if(step<previousStep||reduce){applyField(slide,step);return;}
-    const scene=SCENES[slide.id]||{};
+    const scene=SCENES[slide.id]||LAYOUTS[slide.layout]||{};
     for(let s=previousStep+1;s<=step;s++){
       const els=$$(article,'[data-reveal="'+s+'"]');
       if(scene.reveal?.[s])scene.reveal[s](ctx,els);
