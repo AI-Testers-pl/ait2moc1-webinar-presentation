@@ -81,7 +81,7 @@
     document.documentElement.dataset.motion=reduced()?'reduce':'normal';
     const classes=['slide','layout-'+slide.layout,'chapter-'+slide.chapter,slide.net?'with-net':''].filter(Boolean).join(' ');
     host.innerHTML='<article class="'+classes+'" data-slide-id="'+slide.id+'" data-slide-index="'+index+'" data-reveal-index="0">'+
-      slide.html+'<footer class="slide-footer"><span class="domain"><i></i>aitesters.pl</span><span class="slide-number">'+String(index+1).padStart(2,'0')+' / '+slides.length+'</span></footer>'+
+      slide.html+'<footer class="slide-footer"><span class="slide-number">'+String(index+1).padStart(2,'0')+' / '+slides.length+'</span></footer>'+
       '<div class="deck-progress" style="--progress:'+((index+1)/slides.length*100)+'%" aria-hidden="true"></div></article>';
     keepShortWords(article());
     window.DECK_EDITOR.bindSlide(host,slide.id);

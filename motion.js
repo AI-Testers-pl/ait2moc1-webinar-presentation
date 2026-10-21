@@ -210,7 +210,6 @@
         const [nb,nr,na]=['browser','route','api'].map(n=>node(ctx,n));
         [nb,nr,na].forEach((el,i)=>pop(el,1250+i*140));
         $$(a,'.lane-line').forEach((el,i)=>A(el,[{transform:'scaleX(0)'},{transform:'none'}],{duration:700,delay:1350+i*160,easing:EASE.expo}));
-        fadeUp($(a,'.cover-speaker'),1500,{distance:16});
         fadeIn($(a,'.cover-wordmark'),1650,900);
         netIn(a,1900);
         const row=$(a,'.net-row');
@@ -486,7 +485,7 @@
       $$(ctx.article,'.bar').forEach((b,i)=>A(b,[{transform:'scaleY(0)'},{transform:'none'}],{duration:900,delay:300+i*110,easing:EASE.expo}));
       $$(ctx.article,'.bar-value').forEach((v,i)=>countUp(v,Number(v.dataset.count),{delay:300+i*110,duration:900}));
     }},
-    statement:{enter(ctx){const st=$(ctx.article,'.statement');rise(st,120,{stagger:140,duration:1000});fadeIn($(ctx.article,'.thanks-sub'),700);fadeIn($(ctx.article,'.cover-wordmark'),900,800);footerIn(ctx.article);}},
+    statement:{enter(ctx){const st=$(ctx.article,'.statement');rise(st,120,{stagger:140,duration:1000});fadeIn($(ctx.article,'.cover-wordmark'),900,800);footerIn(ctx.article);}},
     quote:{enter(ctx){fadeUp($(ctx.article,'.quote'),150,{distance:30,duration:900});footerIn(ctx.article);}},
     final:{enter(ctx){fadeUp($(ctx.article,'.quote'),150,{distance:30,duration:1000});fadeIn($(ctx.article,'.cover-wordmark'),900,900);footerIn(ctx.article);}},
     about:{enter(ctx){

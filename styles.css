@@ -27,10 +27,8 @@ h1,h2,h3,p,figure,blockquote{margin:0}
 .packets{z-index:2}
 .slide{position:relative;width:1920px;height:1080px;overflow:hidden;color:var(--ink);isolation:isolate}
 
-/* Course chrome: thin rule, centred square and domain, slide number on the right. */
-.slide-footer{position:absolute;left:48px;right:48px;bottom:0;height:97px;border-top:1px solid var(--line);z-index:6;pointer-events:none}
-.slide-footer .domain{position:absolute;left:50%;top:28px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;font-size:24px;font-weight:500;color:#e5e5e5;letter-spacing:.01em}
-.slide-footer .domain i{width:12px;height:12px;background:#e5e5e5;display:block}
+/* Course chrome: slide number on the right. */
+.slide-footer{position:absolute;left:48px;right:48px;bottom:0;height:97px;z-index:6;pointer-events:none}
 .slide-number{position:absolute;right:0;top:30px;font-size:20px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.06em}
 .deck-progress{position:absolute;left:0;bottom:0;height:3px;width:var(--progress);background:var(--logo-blue);opacity:.7;z-index:7}
 
@@ -197,10 +195,7 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .layout-cover .node-api{left:1400px;top:744px}
 .layout-cover .lane-a{left:620px;top:743px;width:240px}
 .layout-cover .lane-b{left:1068px;top:743px;width:240px}
-.layout-cover .cover-speaker{position:absolute;left:125px;top:898px;display:grid;gap:4px}
-.layout-cover .cover-speaker strong{font-size:40px;font-weight:700}
-.layout-cover .cover-speaker span{font-size:26px;color:var(--dim)}
-.layout-cover .cover-wordmark{position:absolute;right:52px;top:852px;width:500px;height:auto}
+.layout-cover .cover-wordmark{position:absolute;left:0;right:0;top:852px;width:500px;height:auto;margin:0 auto}
 .layout-cover .net-strip{top:34px}
 
 /* Code with focus. */
@@ -337,8 +332,6 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .about-qr{display:flex;align-items:center;gap:18px}
 .about-qr img{width:130px;height:130px;padding:8px;background:#fff;border-radius:10px;image-rendering:pixelated}
 .about-qr span{font-size:24px;font-weight:700}
-.about-fundrbird{width:84px;height:84px;object-fit:contain}
-.about-ait{width:300px;height:auto}
 .about-portrait{position:absolute;right:120px;top:120px;width:520px;height:900px;z-index:2;overflow:hidden}
 .about-portrait img{position:absolute;left:50%;top:0;width:420px;transform:translateX(-50%);filter:drop-shadow(0 20px 40px #000)}
 .about-halo{position:absolute;left:50%;top:80px;width:560px;height:560px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#8fafff33,transparent 65%)}
@@ -559,7 +552,6 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .layout-quote .quote,.layout-final .quote{position:absolute;left:200px;right:200px;top:320px;text-align:center}
 .layout-quote .quote blockquote,.layout-final .quote blockquote{font-size:64px;font-weight:800;line-height:1.15}
 .quote-chips{position:absolute;left:0;right:0;top:720px;justify-content:center;z-index:3}
-.thanks-sub{position:absolute;left:0;right:0;top:540px;text-align:center;font-size:44px;color:var(--logo-blue);font-weight:700;z-index:3}
 
 /* Defense layers. */
 .layers{position:absolute;left:330px;right:330px;top:220px;display:grid;gap:16px;z-index:3}

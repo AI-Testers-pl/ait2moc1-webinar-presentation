@@ -103,10 +103,9 @@
   const sample=[
     {id:'okladka',chapter:0,title:'Mockowanie API w erze agentów AI',layout:'cover',seconds:45,reveals:0,net:true,field:{density:'dense',calm:1},
       point:'Mock przechwytuje request, zanim ten dotrze do backendu.',
-      notes:'Przywitaj się i powiedz, czym jest ten webinar. To tydzień mockowania z kursu AI_Testers 2 w 80 minut, bez live codingu.\nPokaż pasek Network w prawym górnym rogu. Przez cały webinar pokazuje requesty, o których mówimy.\nPierwszy request właśnie wrócił z przeglądarki do przeglądarki. Zatrzymał go page.route() i nie dotarł do API. Klawisz R powtarza wejście tego slajdu.',
+      notes:'Przywitaj się i powiedz, czym jest ten webinar. To tydzień mockowania z kursu AI_Testers 2 w 80 minut, bez live codingu.\nPokaż pasek Network w prawym górnym rogu. Przez cały webinar pokazuje requesty, o których mówimy.\nPierwszy request właśnie wrócił z przeglądarki do przeglądarki. Zatrzymał go page.route() i nie dotarł do backendu. Klawisz R powtarza wejście tego slajdu.',
       html:'<p class="cover-kicker" data-edit>Webinar AI_Testers 2</p><h1 class="cover-title" data-edit>Mockowanie API<br>w erze agentów AI</h1>'+
-        '<i class="lane-line lane-a"></i><i class="lane-line lane-b is-idle"></i>'+node('browser','Przeglądarka')+node('route','<span class="mono">page.route()</span>')+node('api','API')+
-        '<div class="cover-speaker" data-move><strong data-edit>Arkadiusz Jelonek</strong></div>'+
+        '<i class="lane-line lane-a"></i><i class="lane-line lane-b is-idle"></i>'+node('browser','Przeglądarka')+node('route','<span class="mono">page.route()</span>')+node('api','Backend')+
         '<img class="cover-wordmark" src="assets/brand/aitesters-wordmark.png" alt="AI_Testers">'+
         netStrip([netRow({m:'GET',p:'/api/v1/products',s:'200',src:'mock'})])},
 
@@ -208,9 +207,7 @@
         '<p class="reveal" data-reveal="1"><b>✓</b><span data-edit>Test Automation Lead @ Fundrbird</span></p>'+
         '<p class="reveal" data-reveal="2"><b>✓</b><span data-edit>Współtwórca <strong>AI_Testers</strong></span></p></div></div>'+
         '<div class="about-logos" data-move><img class="about-podcast" src="assets/about/logo-podcast-colour-white.png" alt="Testing Station">'+
-          '<div class="about-qr"><img src="assets/about/testingstation-qr.png" alt="Kod QR do testingstation.pl"><span>testingstation.pl</span></div>'+
-          '<img class="about-fundrbird reveal" data-reveal="1" src="assets/about/fundrbird-logo.png" alt="Fundrbird">'+
-          '<img class="about-ait reveal" data-reveal="2" src="assets/brand/aitesters-wordmark.png" alt="AI_Testers"></div>'+
+          '<div class="about-qr"><img src="assets/about/testingstation-qr.png" alt="Kod QR do testingstation.pl"><span>testingstation.pl</span></div></div>'+
         '<div class="about-portrait" aria-hidden="true"><i class="about-halo"></i><img src="assets/about/arek-cutout.png" alt=""></div>'},
     {id:'hak',chapter:0,title:'Serwer zwraca 500',layout:'hook',seconds:90,reveals:3,net:true,field:{density:'sparse',calm:.5},
       point:'Stany, które na prawdziwym backendzie ciężko otrzymać, w teście ustawiamy na żądanie.',
@@ -601,7 +598,7 @@
       html:statement('Pytania?','big')+'<img class="cover-wordmark" src="assets/brand/aitesters-wordmark.png" alt="">'},
     {id:'dziekuje',chapter:9,title:'Dziękuję',layout:'statement',seconds:20,reveals:0,field:{density:'dense',calm:1},
       point:'Podziękowanie.',notes:'Podziękuj i zaproś na aitesters.pl.',
-      html:statement('Dziękuję!','big')+'<p class="thanks-sub" data-edit>aitesters.pl</p><img class="cover-wordmark" src="assets/brand/aitesters-wordmark.png" alt="">'}
+      html:statement('Dziękuję!','big')+'<img class="cover-wordmark" src="assets/brand/aitesters-wordmark.png" alt="">'}
   ];
 
   const slides=[...ch0,...ch1,...ch2,...ch3,...ch4,...ch5,...ch6,...ch7,...ch8,...ch9];
