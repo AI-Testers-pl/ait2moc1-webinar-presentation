@@ -361,8 +361,8 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .bar-value{font-size:40px;font-weight:800}
 .bar{display:block;width:100%;height:calc(var(--h)*440px);min-height:6px;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#8fafff,#3b82f6);transform-origin:bottom}
 .bar.barc-green{background:linear-gradient(180deg,#34d399,#059669)}.bar.barc-amber{background:linear-gradient(180deg,#fcd34d,#f59e0b)}
-.bar-col span{font-family:var(--mono);font-size:21px;color:var(--dim)}
-.bars-cap{position:absolute;left:0;top:590px;width:1050px;padding-top:16px;border-top:2px solid #424242;text-align:center;font-size:30px;font-weight:600;letter-spacing:.02em;color:var(--dim)}
+.bar-col span{font-size:26px;font-weight:600;color:var(--muted)}
+.bars-cap{position:absolute;left:0;top:625px;width:1050px;text-align:center;font-size:24px;font-weight:600;letter-spacing:.02em;color:var(--dim)}
 .tiles{position:absolute;right:0;top:30px;width:540px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .tile{display:grid;gap:4px;padding:26px 28px;border-radius:18px;background:var(--card);border-top:6px solid var(--blue)}
 .tile b{font-size:76px;font-weight:800;line-height:1}
@@ -386,8 +386,8 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .loop-extra .code-small{font-size:28px}
 .loop-extra .quote blockquote{font-size:34px;text-align:center}
 .loop-extra .quote figcaption{text-align:center}
-.loop-shot{width:410px}
-.loop-chips{justify-content:center}
+.loop-extra-shot{top:512px}
+.loop-shot{width:690px}
 
 /* Questions and takeaways. */
 .questions,.takeaways{position:absolute;left:125px;right:125px;top:240px;margin:0;padding:0;list-style:none;display:grid;gap:26px;z-index:3}
@@ -438,11 +438,6 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 @keyframes rec{50%{opacity:.25}}
 .har-code{position:absolute;left:125px;top:450px;width:820px}
 .har-notes{position:absolute;left:1010px;right:125px;top:450px;display:grid;gap:22px;z-index:4}
-
-/* Scenes with captions (status codes). */
-.scenes{top:200px}
-.scene{display:grid;gap:16px;align-content:start}
-.scene figcaption{display:flex;align-items:center;gap:14px;font-size:28px;font-weight:700;line-height:1.2}
 
 /* Attempts: two aborts, then data. */
 .layout-attempts .node-browser{left:330px;top:300px}
@@ -520,6 +515,7 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .skill .mono{font-size:26px;color:var(--ink)}
 .skill i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#a855f7,#8fafff);width:calc(var(--w)*100%);transform-origin:left}
 .skill b{font-size:28px;text-align:right}
+.skills-cap{justify-self:end;padding-right:22px;font-size:22px;color:var(--dim)}
 .skills-callout{position:absolute;right:125px;top:220px;width:540px;z-index:3}
 .skills-phases .phases{top:690px}
 

@@ -218,13 +218,6 @@
         footerIn(a);
       }
     },
-    hak:{
-      reveal:{
-        1:(ctx,els)=>sceneSwap(ctx,1,els),
-        2:(ctx,els)=>sceneSwap(ctx,2,els),
-        3:(ctx,els)=>els.forEach(el=>fadeUp(el,0,{distance:20,duration:700}))
-      }
-    },
     agenda:{
       enter(ctx){
         defaultEnter(ctx);
@@ -472,6 +465,14 @@
 
   // Scenes shared by a layout.
   const LAYOUTS={
+    // One screen per step, then the punch line.
+    hook:{
+      reveal:{
+        1:(ctx,els)=>sceneSwap(ctx,1,els),
+        2:(ctx,els)=>sceneSwap(ctx,2,els),
+        3:(ctx,els)=>els.forEach(el=>fadeUp(el,0,{distance:20,duration:700}))
+      }
+    },
     chapter:{enter(ctx){
       const a=ctx.article;
       fadeUp($(a,'.ch-num'),100,{distance:20,duration:800});

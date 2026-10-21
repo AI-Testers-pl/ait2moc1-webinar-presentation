@@ -169,7 +169,7 @@
           '<div class="term-out err reveal" data-reveal="1">handler trasy rzucił ReferenceError (setTimeout)</div>'+
         '</div></div>'+
         reveal(3,'<div class="callout"><h2 data-edit>Co z tego wiemy</h2><p data-edit>Zakaz w prompcie nie zatrzymał zapisu. To obserwacja z jednej sesji Playwright MCP, a nie ogólna reguła Playwrighta.</p></div>','known')+
-        node('browser','Przeglądarka')+'<i class="lane-v a"></i>'+node('route','<span class="mono">page.route()</span>')+'<i class="lane-v b"></i>'+node('api','żywe API')+
+        node('browser','Przeglądarka')+'<i class="lane-v a"></i>'+node('route','<span class="mono">page.route()</span>')+'<i class="lane-v b"></i>'+node('api','Backend')+
         reveal(2,'<div class="callout edge-rose"><h2 data-edit>Powstało prawdziwe zamówienie</h2><p data-edit>Serwer wyczyścił koszyk. Stan przywrócono później.</p></div>','alarm')+
         netStrip([netRow({m:'POST',p:'/api/v1/orders',s:'',src:'real',at:2,alarm:true,note:'zamówienie utworzone na żywym API'})],{empty:2})},
 
@@ -182,7 +182,7 @@
           '<div class="handler" data-node="spec"><b data-edit>Mock z testu</b><span data-edit>zarejestrowany ostatni, sprawdza request pierwszy</span></div>'+
           '<div class="handler guard" data-node="guard"><b>writeGuard</b><span data-edit>auto fixture, zarejestrowany pierwszy</span><span class="mono">POST /orders → 500</span></div>'+
         '</div>'+
-        node('api','żywe API')+
+        node('api','Backend')+
         '<div class="scope" data-move>'+
           reveal(1,'<div class="callout edge-blue"><h2 data-edit>fulfill() w teście</h2><p data-edit>Mock z testu odpowiada sam. Guard nic nie robi.</p></div>')+
           reveal(2,'<div class="callout"><h2 data-edit>fallback() schodzi do guarda</h2><p data-edit>Guard zwraca 500. Request nie dotarł do backendu.</p></div>')+
@@ -314,14 +314,13 @@
       html:heading('Losowość też ma kontrakt')+body('cols-2 mid',
         card({bar:'amber',title:'Imię „Ada”',text:'3 znaki, formularz blokuje, test pada jako losowy timeout',extra:'<p class="ex">'+mono('dopełnienie do 4 znaków')+'</p>'})+
         card({bar:'blue',title:'Kod pocztowy',text:'kontrakt API wymaga wzorca #####',step:1,extra:'<p class="ex">'+mono("faker.location.zipCode('#####')")+'</p>'}))},
-    {id:'har',chapter:2,title:'Nagrywamy ruch do HAR',layout:'har',seconds:90,reveals:2,field:{density:'sparse',calm:.35},
+    {id:'har',chapter:2,title:'Nagrywamy ruch do HAR',layout:'har',seconds:90,reveals:1,field:{density:'sparse',calm:.35},
       point:'HAR zapisuje ruch, który naprawdę przeszedł w teście, także zamockowany.',
-      notes:'HAR to plik JSON z ruchem między przeglądarką a serwerem. Fixture nagrywa go dla każdego testu do katalogu wyników.\nKlik. Pierwsze nagranie zapisało odpowiedzi, które podstawił page.route(). Najpierw nagraliśmy własne mocki. Technicznie poprawne, tylko nie tego szukaliśmy. Prawdziwy wycinek dał dopiero osobny test bez mocka.\nKlik. Nagranie z uwierzytelnionej sesji waży kilka megabajtów i zawiera ciasteczka oraz tokeny. Katalog src/hars trafia do .gitignore.',
+      notes:'HAR to plik JSON z ruchem między przeglądarką a serwerem. Fixture nagrywa go dla każdego testu do katalogu wyników.\nKlik. Pierwsze nagranie zapisało odpowiedzi, które podstawił page.route(). Najpierw nagraliśmy własne mocki. Technicznie poprawne, tylko nie tego szukaliśmy. Prawdziwy wycinek dał dopiero osobny test bez mocka.\nNagranie z uwierzytelnionej sesji waży kilka megabajtów i zawiera ciasteczka oraz tokeny. Katalog src/hars trafia do .gitignore.',
       html:heading('Nagrywamy ruch do HAR')+
-        node('browser','Przeglądarka')+'<i class="lane-line lane-a"></i>'+node('rec','<i class="rec-dot"></i><span class="mono">network.har</span>','rec')+'<i class="lane-line lane-b"></i>'+node('api','API')+
+        node('browser','Przeglądarka')+'<i class="lane-line lane-a"></i>'+node('rec','<i class="rec-dot"></i><span class="mono">network.har</span>','rec')+'<i class="lane-line lane-b"></i>'+node('api','Backend')+
         smallCode(['recordHar: {',"  path: testInfo.outputPath('network.har'),","  mode: 'minimal',","  content: 'embed',",'}'],'har-code')+
-        '<div class="har-notes">'+reveal(1,callout({title:'Najpierw nagraliśmy własne mocki',text:'HAR zapisuje to, co przeszło w teście, także odpowiedzi z page.route().'}))+
-        reveal(2,'<div class="chips-row">'+chip('kilka MB')+chip('ciasteczka i tokeny','rose')+chip('src/hars w .gitignore','green')+'</div>')+'</div>'},
+        '<div class="har-notes">'+reveal(1,callout({title:'Najpierw nagraliśmy własne mocki',text:'HAR zapisuje to, co przeszło w teście, także odpowiedzi z page.route().'}))+'</div>'},
     loopSlide({id:'petla-3',chapter:2,title:'Skill, który chciał posprzątać za dużo',lesson:'S02L04',seconds:80,
       texts:['Skill har-to-mock odświeża products.json z prawdziwego API','Usunąć replay z HAR razem z nagrywaniem diagnostycznym','Nagranie HAR per test jest potrzebne do diagnozy','Replay znika, nagranie zostaje','Whitelist pól, czysty products.json w diffie'],
       point:'Skill jest instrukcją dla agenta, nie systemem uprawnień.',
@@ -338,19 +337,23 @@
   const ch3=[
     chapterSlide({chapter:3,id:'rozdzial-3',title:'Gdy sieć zawodzi',sub:'Błędy HTTP, zerwane połączenia i stany przejściowe',lessons:['S03L03','S03L04','S04L01','S05L03'],
       point:'Kontrolowane awarie zamiast czekania, aż zdarzą się same.',notes:'Rozdział o awariach: błędy HTTP, zerwane połączenia i stany, które trwają ułamek sekundy.'}),
-    {id:'kody',chapter:3,title:'Każdy kod to inna scena',layout:'grid',seconds:110,reveals:3,field:{density:'sparse',calm:.4},
+    {id:'kody',chapter:3,title:'Każdy kod to inna scena',layout:'hook',seconds:110,reveals:3,net:true,field:{density:'sparse',calm:.4},
       point:'Każdy status daje inną reakcję UI, a scenariusze bierzemy z kontraktu.',
       notes:'Prawdziwe ekrany aplikacji z kursu, statusy podstawione przez page.route().\n500 i 404 na liście produktów dają ten sam ekran po 4 próbach.\nKlik. 401 na /users/me przenosi użytkownika na /login.\nKlik. 200 ze stockQuantity równym 0 to też negatywny stan, tylko biznesowy. Produkt jest, ale nie można go kupić.\nKlik. Skąd brać kody? Z kontraktu. Skill cover-page-with-mocks czyta /v3/api-docs. POST /api/v1/orders dokumentuje 400, 401, 404 i 409. Nie wymyślamy 503, którego API nie zwraca.',
-      html:heading('Każdy kod to inna scena')+body('cols-3 scenes',
-        '<figure class="scene">'+shotFrame('products-error')+'<figcaption>'+chip('500 · 404','rose')+'<span data-edit>Error loading products po 4 próbach</span></figcaption></figure>'+
-        '<figure class="scene reveal" data-reveal="1">'+shotFrame('login-401')+'<figcaption>'+chip('401','amber')+'<span data-edit>przekierowanie na /login</span></figcaption></figure>'+
-        '<figure class="scene reveal" data-reveal="2">'+shotFrame('details-out-of-stock')+'<figcaption>'+chip('200 · stock 0','blue')+'<span data-edit>stan biznesowy, nie awaria</span></figcaption></figure>')+
-        reveal(3,callout({title:'Kody z kontraktu',text:'POST /orders dokumentuje 400, 401, 404 i 409. Nie wymyślamy 503, którego API nie zwraca.'}),'bottom-callout')},
+      html:heading('Każdy kod to inna scena')+
+        [['Error loading products po 4 próbach.','products-error',null,1,{x:336,y:287,w:912,h:122},{x:40,y:440,scale:1.3}],
+         ['Przekierowanie na /login.','login-401',1,2,{x:83,y:216,w:493,h:62},{x:295,y:560,scale:1.4}],
+         ['Stan biznesowy, nie awaria.','details-out-of-stock',2,null,{x:958,y:376,w:252,h:64},{x:60,y:520,scale:2.2}]]
+          .map(([t,shot,at,until,region,place],i)=>'<div class="hook-cap '+cls(at,until)+'"'+steps(at,until)+'><span class="hook-count">'+(i+1)+' / 3</span><p class="hook-line" data-edit>'+t+'</p></div>'+
+            '<figure class="hook-scene '+cls(at,until)+'"'+steps(at,until)+'>'+shotFrame(shot,{spots:zoom(shot,region,place)})+'</figure>').join('')+
+        reveal(3,callout({title:'Kody z kontraktu',text:'POST /orders dokumentuje 400, 401, 404 i 409. Nie wymyślamy 503, którego API nie zwraca.'}),'hook-punch')+
+        netStrip([netRow({m:'GET',p:'/api/v1/products',s:'500',src:'mock',until:1,note:'404 daje ten sam ekran'}),netRow({m:'GET',p:'/api/v1/users/me',s:'401',src:'mock',at:1,until:2}),
+          netRow({m:'GET',p:'/api/v1/products/1',s:'200',src:'mock',at:2,note:'stockQuantity: 0'})])},
     loopSlide({id:'petla-4',chapter:3,title:'Najpierw obserwacja, potem asercja',lesson:'S03L04',seconds:100,
       texts:['Testy dla 404, 500 i 401','Agent sprawdza każdy stan przez Playwright MCP','Obok błędu: 0 products across 1 categories','Zgłaszamy bug, nie utrwalamy go w asercji','Asercje z obserwacji, limit 20_000 pod 4 próby'],
       point:'Asercje pochodzą z zaobserwowanego zachowania, a znaleziony błąd nie trafia do oczekiwań testu.',
       notes:'Zlecenie z S03L04: 404 i 500 na liście produktów, 401 na bieżącym użytkowniku.\nKlik. Agent nie zaczyna od asercji. Otwiera aplikację przez Playwright MCP i obserwuje każdy stan.\nKlik. Przy błędzie produktów podsumowanie pokazuje 0 products across 1 categories obok Error loading categories. To błąd frontendu.\nKlik. Zgłaszamy go, ale nie utrwalamy jedynki jako oczekiwanego zachowania. Przy okazji wychodzi, że szerszy wzorzec na /users złapałby też signin i zepsułby fixture, więc powstaje apiRoute() dla dokładnych ścieżek.\nKlik. Asercje pochodzą z obserwacji. Błąd pojawia się po około 7,5 s, bo frontend robi 4 próby. Limit 20_000 jest dopasowany do zachowania aplikacji, a nie maskuje niestabilności.',
-      extra:reveal(2,'<div class="loop-shot">'+shotFrame('products-error',{spots:zoomKey('products-error','summary',{x:600,y:470,scale:2.2})})+'</div>','loop-extra')}),
+      extra:reveal(2,'<div class="loop-shot">'+shotFrame('products-error',{spots:zoomKey('products-error','summary',{x:600,y:470,scale:2.2})})+'</div>','loop-extra loop-extra-shot')}),
     byId['siec-500-abort'],
     {id:'pociag',chapter:3,title:'Pociąg wyjeżdża z tunelu',layout:'attempts',seconds:70,reveals:1,net:true,field:{density:'sparse',calm:.4},
       point:'Licznik w domknięciu: dwa razy abort, za trzecim razem dane.',
@@ -392,8 +395,7 @@
     loopSlide({id:'petla-5',chapter:4,title:'Audyt po tygodniu pracy',lesson:'S04L02 i S04L03',seconds:60,
       texts:['Mock koszyka ze stanem i 9 scenariuszy','9 zielonych testów','Gałąź POST bez testu, waitForTimeout(1500)','Audyt bez zmian w plikach, potem poprawki','34 testy, trace przy błędzie, bez 77 MB HAR-ów'],
       point:'Zielone testy nie są dowodem, że kod jest dobry.',
-      notes:'Zlecenie z S04L02: mock koszyka ze stanem i scenariusze koszyka.\nKlik. Propozycja: 9 zielonych testów.\nKlik. Agent sam przyznaje, że gałąź POST nie ma testu. W jednym teście zostaje waitForTimeout(1500) jako okno obserwacji. Zostawiamy to jako dług.\nKlik. S04L03 to audyt. Prompt kończy się zdaniem: Nie zmieniaj jeszcze żadnego pliku. Agent znajduje trace on-first-retry przy retries 0, czyli trace, który nigdy nie powstaje. Znajduje asercję schowaną w if i twarde czekanie.\nKlik. Po poprawkach jest 34 testy, trace przy błędzie, a zielone przebiegi nie zostawiają 77 MB HAR-ów. Audyt złapał też moją literówkę w extenstions.json. Agent nie ma monopolu na pomyłki.',
-      extra:reveal(3,'<div class="chips-row loop-chips">'+chip("trace: 'on-first-retry' przy retries: 0",'rose')+chip('asercja schowana w if','rose')+chip('waitForTimeout(1500)','rose')+'</div>','loop-extra')}),
+      notes:'Zlecenie z S04L02: mock koszyka ze stanem i scenariusze koszyka.\nKlik. Propozycja: 9 zielonych testów.\nKlik. Agent sam przyznaje, że gałąź POST nie ma testu. W jednym teście zostaje waitForTimeout(1500) jako okno obserwacji. Zostawiamy to jako dług.\nKlik. S04L03 to audyt. Prompt kończy się zdaniem: Nie zmieniaj jeszcze żadnego pliku. Agent znajduje trace on-first-retry przy retries 0, czyli trace, który nigdy nie powstaje. Znajduje asercję schowaną w if i twarde czekanie.\nKlik. Po poprawkach jest 34 testy, trace przy błędzie, a zielone przebiegi nie zostawiają 77 MB HAR-ów. Audyt złapał też moją literówkę w extenstions.json. Agent nie ma monopolu na pomyłki.'}),
     {id:'lifo',chapter:4,title:'Kolejność rejestracji ma znaczenie',layout:'lifo',seconds:70,reveals:2,field:{density:'sparse',calm:.35},
       point:'Ostatnio zarejestrowana trasa sprawdza request pierwsza, a fallback() oddaje go niżej.',
       notes:'S05L03, checkout. Najpierw rejestrujemy mock koszyka, a nad nim bramkę, która wstrzymuje odpowiedź.\nKlik. Request trafia najpierw do bramki, bo trasy działają LIFO. Po release() bramka robi fallback() i request trafia do mocka koszyka.\nKlik. Po odwróceniu kolejności mockCart() odpowiada od razu, a bramka nic nie wstrzymuje. Test nie zobaczy stanu ładowania. Gdyby pod bramką nie było żadnego mocka, fallback() trafiłby do sieci. W CLAUDE.md zapisaliśmy regułę: kolejność rejestracji w specu jest nośna.',
@@ -408,7 +410,7 @@
       html:heading('Z 29 logowań do 2')+'<div class="logins" data-move><div class="login-grid until" data-until="1">'+Array.from({length:29},()=>'<i class="li"></i>').join('')+'</div>'+
         '<div class="login-grid reveal" data-reveal="1"><i class="li ok"></i><i class="li ok"></i></div>'+
         '<p class="login-num"><b class="until" data-until="1">29</b><b class="reveal" data-reveal="1">2</b><span data-edit>logowania na przebieg</span></p></div>'+
-        '<div class="chips-row login-chips"><span class="until" data-until="1">'+chip('429 Too many requests','rose')+'</span><span class="reveal" data-reveal="1">'+chip('globalSetup','green')+chip('storageState','green')+chip('playwright/.auth w .gitignore')+'</span></div>'}
+        '<div class="chips-row login-chips"><span class="until" data-until="1">'+chip('429 Too many requests','rose')+'</span></div>'}
   ];
 
   const ch5=[
@@ -477,12 +479,13 @@
     {id:'claude-md',chapter:6,title:'CLAUDE.md rośnie',layout:'stats',seconds:70,reveals:1,field:{density:'sparse',calm:.3},
       point:'Plik ładowany zawsze rośnie, więc procedury przenosimy do skilli.',
       notes:'Liczba linii CLAUDE.md po kolejnych lekcjach: 89 na starcie, 592 na koniec tygodnia.\nKlik. Uczciwie: to więcej, niż sam zalecam. CLAUDE.md jest ładowany przy każdym zadaniu. Procedury potrzebne tylko czasem lepiej trzymać w skillach.',
-      html:heading('CLAUDE.md rośnie')+'<div class="stats-wrap">'+bars([['',89],['',144],['',240],['',406],['',592,'amber']],592)+reveal(1,callout({title:'Procedury do skilli',text:'CLAUDE.md ładuje się przy każdym zadaniu. To, co potrzebne czasem, trzymamy w skillach.'}),'stats-side')+'</div>'},
+      html:heading('CLAUDE.md rośnie')+'<div class="stats-wrap">'+bars([['dzień 1',89],['dzień 3',144],['dzień 4',240],['dzień 5',406],['koniec',592,'amber']],592)+
+        '<p class="bars-cap">liczba linii w CLAUDE.md w kolejnych dniach kursu</p>'+reveal(1,callout({title:'Procedury do skilli',text:'CLAUDE.md ładuje się przy każdym zadaniu. To, co potrzebne czasem, trzymamy w skillach.'}),'stats-side')+'</div>'},
     {id:'skille',chapter:6,title:'5 skilli z tygodnia',layout:'skills',seconds:100,reveals:2,field:{density:'sparse',calm:.3},
       point:'Skill to procedura na żądanie, a jego description mówi agentowi, kiedy po niego sięgnąć.',
       notes:'Pięć skilli, razem około tysiąca linii. Każdy powstał z konkretnej pracy w lekcji.\nKlik. CLAUDE.md jest ładowany zawsze, skill na żądanie. Pole description odpowiada na pytanie: kiedy mam po to sięgnąć?\nKlik. Najdłuższa procedura, cover-page-with-mocks, ma 7 faz. Od eksploracji przez MCP i kontrakt OpenAPI po audyt backendu po zestawie.',
       html:heading('5 skilli z tygodnia')+'<div class="skills" data-move>'+[['api-login',151],['har-to-mock',216],['admin-login',112],['mock-api-errors',278],['cover-page-with-mocks',267]]
-        .map(([n,l])=>'<div class="skill"><span class="mono">'+n+'</span><i style="--w:'+(l/278).toFixed(3)+'"></i><b>'+l+'</b></div>').join('')+'</div>'+
+        .map(([n,l])=>'<div class="skill"><span class="mono">'+n+'</span><i style="--w:'+(l/278).toFixed(3)+'"></i><b>'+l+'</b></div>').join('')+'<p class="skills-cap">liczba linii w SKILL.md</p></div>'+
         reveal(1,callout({title:'description',text:'Odpowiada na pytanie: kiedy mam po to sięgnąć?',edge:'blue'}),'skills-callout')+
         reveal(2,phases([['Eksploracja','Playwright MCP','blue'],['Kontrakt','/v3/api-docs','purple'],['DOM','data-testid','blue'],['Stany','obserwacja UI','amber'],['Kod','mocki i specy','green'],['Podpięcie','fixtures, projekty','green'],['Audyt','stan backendu','rose']],'phases-7',{fixed:true}),'skills-phases')},
     {id:'hooki',chapter:6,title:'Hook uruchamia kod przy zdarzeniu',layout:'grid',seconds:110,reveals:3,field:{density:'sparse',calm:.3},
