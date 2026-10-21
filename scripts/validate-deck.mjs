@@ -40,6 +40,7 @@ for(const slide of slides){
     check(!/,\s+(i|oraz)\s/.test(text),id+': comma before „i” or „oraz”');
     check(!/"/.test(text),id+': straight double quote, use „…”');
     check((text.match(/„/g)||[]).length===(text.match(/”/g)||[]).length,id+': unbalanced Polish quotes');
+    if(where==='slide')check(!/S0\d\s?\/?L0\d|rozdział \d/.test(text),id+': lesson code or chapter chip on the slide');
   }
 }
 

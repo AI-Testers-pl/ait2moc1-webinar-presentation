@@ -83,9 +83,9 @@
     items.map(([label,text,color],i)=>'<div class="phase phase-'+(color||PHASE_COLORS[label]||'blue')+(i&&!fixed?' reveal':'')+'"'+(i&&!fixed?' data-reveal="'+i+'"':'')+'><span class="phase-dot">'+(i+1)+'</span><h3 data-edit>'+label+'</h3><p data-edit>'+text+'</p></div>').join('')+'</div>';
   const LOOP=['Zlecenie','Propozycja','Problem','Poprawka','Dowód'];
   const loopSlide=({id,chapter,title,lesson,texts,seconds,notes,point,extra=''})=>({id,chapter,title,layout:'loop',seconds,reveals:4,field:{density:'sparse',calm:.35},point,notes,
-    html:heading(title)+kicker('Pętla z agentem · '+lesson)+phases(LOOP.map((label,i)=>[label,texts[i]]))+extra});
+    html:heading(title)+kicker('Pętla z agentem')+phases(LOOP.map((label,i)=>[label,texts[i]]))+extra});
 
-  const bars=(items,max)=>'<div class="bars" data-move>'+items.map(([label,value,c])=>'<div class="bar-col"><b class="bar-value" data-count="'+value+'">'+value+'</b><i class="bar'+(c?' barc-'+c:'')+'" style="--h:'+(value/max).toFixed(3)+'"></i><span>'+label+'</span></div>').join('')+'</div>';
+  const bars=(items,max)=>'<div class="bars" data-move>'+items.map(([label,value,c])=>'<div class="bar-col"><b class="bar-value" data-count="'+value+'">'+value+'</b><i class="bar'+(c?' barc-'+c:'')+'" style="--h:'+(value/max).toFixed(3)+'"></i>'+(label?'<span>'+label+'</span>':'')+'</div>').join('')+'</div>';
   const dots=groups=>'<div class="dots" data-move>'+groups.map(([n,c])=>Array.from({length:n},()=>'<i class="qdot qdot-'+c+'"></i>').join('')).join('')+'</div>';
   const tLine={
     prompt:(t,step)=>'<div class="term-prompt'+(step!=null?' reveal':'')+'"'+steps(step)+'><span class="typed">'+esc(t)+'</span></div>',
@@ -95,8 +95,8 @@
   };
   const terminal=(title,lines,c='',app='Claude Code')=>'<div class="terminal inline'+(c?' '+c:'')+'" data-move><div class="term-bar">'+(app==='Claude Code'?'<span class="star">✻</span>':'<span class="dim">$</span>')+'<b>'+app+'</b><span>'+title+'</span></div><div class="term-body">'+lines.join('')+'</div></div>';
   const chapterSlide=({chapter,id,title,sub,lessons,notes,point,seconds=20})=>({id,chapter,title:String(chapter).padStart(2,'0')+' '+title,layout:'chapter',seconds,reveals:0,field:{density:'dense',calm:1},point,notes,
-    html:'<p class="ch-num">'+String(chapter).padStart(2,'0')+'</p><h1 class="ch-title" data-edit>'+title+'</h1><p class="ch-sub" data-edit>'+sub+'</p>'+
-      '<div class="ch-lessons">'+lessons.map(l=>chip(l)).join('')+'</div><img class="cover-wordmark" src="assets/brand/aitesters-wordmark.png" alt="">'});
+    html:'<div class="ch-wrap"><p class="ch-num">'+String(chapter).padStart(2,'0')+'</p><h1 class="ch-title" data-edit>'+title+'</h1><p class="ch-sub" data-edit>'+sub+'</p></div>'+
+      '<img class="cover-wordmark" src="assets/brand/aitesters-wordmark.png" alt="">'});
 
   const chapters={0:'Otwarcie',1:'01 Dubler backendu',2:'02 Dane na zawołanie',3:'03 Gdy sieć zawodzi',4:'04 Mock, który pamięta',5:'05 Kontrakt',6:'06 Od doświadczeń do reguł',7:'07 Zielone lokalnie, czerwone w CI',8:'08 Prawdziwe zamówienie',9:'Zakończenie'};
 
@@ -163,7 +163,7 @@
       point:'Mimo zakazu w prompcie POST /api/v1/orders dotarł do żywego API.',
       notes:'S05L03. Agent eksplorował stronę /checkout przez Playwright MCP w trybie planowania. W prompcie był wprost zakaz tworzenia zamówienia, czytamy go na ekranie.\nKlik. Handler trasy uruchomiony przez browser_run_code_unsafe odwołał się do setTimeout i rzucił ReferenceError.\nKlik. POST /api/v1/orders dotarł do żywego API. Powstało prawdziwe zamówienie, a serwer wyczyścił koszyk. Stan przywrócono później.\nKlik. Mówimy uczciwie, co wiemy. To przebieg jednej sesji MCP. W Playwright 1.62.1 wyjątek z handlera jest przekazywany dalej, więc nie budujemy z tego ogólnej reguły, że wyjątek zawsze przepuszcza request. Wniosek dotyczy zabezpieczeń, a nie Playwrighta.',
       html:heading('Zakaz był w prompcie')+
-        '<div class="terminal" data-move><div class="term-bar"><span class="star">✻</span><b>Claude Code</b><span>S05L03 · eksploracja /checkout przez Playwright MCP</span></div><div class="term-body">'+
+        '<div class="terminal" data-move><div class="term-bar"><span class="star">✻</span><b>Claude Code</b><span>eksploracja /checkout przez Playwright MCP</span></div><div class="term-body">'+
           '<div class="term-mode">plan mode</div>'+
           '<div class="term-prompt"><span class="typed">… The live application is read-only: do not create a real order or change the real cart. Intercept any mutation before performing it.</span></div>'+
           '<div class="term-call reveal" data-reveal="1"><span class="dot">●</span> <span class="tool">playwright - browser_run_code_unsafe</span></div>'+
@@ -212,20 +212,21 @@
           '<img class="about-fundrbird reveal" data-reveal="1" src="assets/about/fundrbird-logo.png" alt="Fundrbird">'+
           '<img class="about-ait reveal" data-reveal="2" src="assets/brand/aitesters-wordmark.png" alt="AI_Testers"></div>'+
         '<div class="about-portrait" aria-hidden="true"><i class="about-halo"></i><img src="assets/about/arek-cutout.png" alt=""></div>'},
-    {id:'hak',chapter:0,title:'Serwer zwraca 500',layout:'hook',seconds:90,reveals:3,field:{density:'sparse',calm:.5},
+    {id:'hak',chapter:0,title:'Serwer zwraca 500',layout:'hook',seconds:90,reveals:3,net:true,field:{density:'sparse',calm:.5},
       point:'Stany, które na żywym backendzie trzeba wyprosić, w teście ustawiamy na żądanie.',
-      notes:'Otwieram zdaniami z opisu kursu. To prawdziwe ekrany aplikacji z kursu, a stany ustawiły mocki page.route().\nSerwer zwraca 500.\nKlik. Żądanie utyka.\nKlik. Lista produktów przychodzi pusta.\nKlik. Na żywym backendzie każdą z tych sytuacji trzeba wyprosić, wybłagać albo poczekać, aż zdarzy się sama. W teście ustawiasz ją na żądanie.',
-      html:'<div class="hook-row" data-move>'+
-        [['Serwer zwraca 500.','products-error',null,{x:336,y:287,w:912,h:122}],['Żądanie utyka na trzy sekundy.','products-loading',1,{x:336,y:287,w:912,h:122}],['Lista produktów przychodzi pusta.','products-empty',2,'empty']]
-          .map(([t,shot,step,region])=>'<figure class="hook-scene'+(step!=null?' reveal':'')+'"'+steps(step)+'>'+
-            shotFrame(shot,{spots:typeof region==='string'?zoomKey(shot,region,{x:40,y:470,scale:1.25}):zoom(shot,region,{x:40,y:440,scale:1.3})})+'<figcaption data-edit>'+t+'</figcaption></figure>').join('')+'</div>'+
-        reveal(3,statement('Na żywym backendzie trzeba je wyprosić.<br>W teście ustawiasz je na żądanie.'),'hook-punch')},
+      notes:'Otwieram zdaniami z opisu kursu. To prawdziwe ekrany aplikacji z kursu, a stany ustawiły mocki page.route(). Pasek Network pokazuje, co odpowiedział mock.\nSerwer zwraca 500.\nKlik. Żądanie utyka. Mock trzyma odpowiedź, a aplikacja pokazuje ładowanie.\nKlik. Lista produktów przychodzi pusta. Mock oddaje pustą tablicę.\nKlik. Na żywym backendzie każdą z tych sytuacji trzeba wyprosić, wybłagać albo poczekać, aż zdarzy się sama. W teście ustawiasz ją na żądanie.',
+      html:[['Serwer zwraca 500.','products-error',null,1,{x:336,y:287,w:912,h:122}],['Żądanie utyka na trzy sekundy.','products-loading',1,2,{x:336,y:287,w:912,h:122}],['Lista produktów przychodzi pusta.','products-empty',2,null,'empty']]
+          .map(([t,shot,at,until,region],i)=>'<div class="hook-cap '+cls(at,until)+'"'+steps(at,until)+'><span class="hook-count">'+(i+1)+' / 3</span><p class="hook-line" data-edit>'+t+'</p></div>'+
+            '<figure class="hook-scene '+cls(at,until)+'"'+steps(at,until)+'>'+shotFrame(shot,{spots:typeof region==='string'?zoomKey(shot,region,{x:40,y:470,scale:1.25}):zoom(shot,region,{x:40,y:440,scale:1.3})})+'</figure>').join('')+
+        reveal(3,statement('Na żywym backendzie trzeba je wyprosić. W teście ustawiasz je na żądanie.'),'hook-punch')+
+        netStrip([netRow({m:'GET',p:'/api/v1/products',s:'500',src:'mock',until:1}),netRow({m:'GET',p:'/api/v1/products',s:'',src:'mock',at:1,until:2,note:'odpowiedź wstrzymana'}),
+          netRow({m:'GET',p:'/api/v1/products',s:'200',src:'mock',at:2,note:'pusta tablica []'})])},
     {id:'cena',chapter:0,title:'Ta kontrola ma swoją cenę',layout:'grid',seconds:60,reveals:2,field:{density:'sparse',calm:.5},
       point:'Mock nie wie o zmianie kontraktu, a agent nie zawsze trzyma się promptu.',
       notes:'Mockowanie daje pełną kontrolę nad tym, co widzi frontend. Ta kontrola ma swoją cenę i o niej jest ten webinar.\nKlik. Mock nie wie, że backend właśnie zmienił kontrakt. Wracamy do tego w rozdziale 05.\nKlik. Agent AI, który pomaga pisać testy, nie zawsze trzyma się instrukcji z promptu. Historia prawdziwego zamówienia jest w rozdziale 08.',
       html:heading('Ta kontrola ma swoją cenę')+body('cols-2 mid',
-        card({bar:'amber',title:'Mock nie wie, że backend zmienił kontrakt',text:'zielony test na starych danych',step:1,extra:chip('rozdział 05','amber')})+
-        card({bar:'rose',title:'Agent nie zawsze trzyma się promptu',text:'zakaz w prompcie nie zatrzymał zapisu',step:2,extra:chip('rozdział 08','rose')}))},
+        card({bar:'amber',title:'Mock nie wie, że backend zmienił kontrakt',text:'zielony test na starych danych',step:1})+
+        card({bar:'rose',title:'Agent nie zawsze trzyma się promptu',text:'zakaz w prompcie nie zatrzymał zapisu',step:2}))},
     {id:'agenda',chapter:0,title:'Agenda',layout:'agenda',seconds:50,reveals:0,field:{density:'sparse',calm:.6},
       point:'Osiem przystanków od dublera backendu do blokady zapisów.',
       notes:'Plan na 80 minut. Najpierw krótkie przypomnienie dla osób spoza tygodnia mockowania. Potem dane, awarie, stan, kontrakt, reguły dla agenta, CI i na końcu incydent z prawdziwym zamówieniem.\nAgent AI pojawia się w każdym rozdziale, nie tylko w szóstym.',
@@ -235,8 +236,8 @@
     {id:'liczby',chapter:0,title:'Tydzień w liczbach',layout:'stats',seconds:70,reveals:1,field:{density:'sparse',calm:.5},
       point:'Z 1 testu do 84 w tydzień.',
       notes:'Tak rósł zestaw testów po kolejnych lekcjach. 1 test po S01L06, 84 testy w 20 plikach na koniec tygodnia.\nKlik. Po drodze powstało 5 skilli i 2 hooki, zestaw działa w CI na 4 shardach. Powstało też 1 prawdziwe zamówienie, o którym opowiem na końcu.',
-      html:heading('Tydzień w liczbach')+'<div class="stats-wrap">'+bars([['S01L06',1],['S02L06',12],['S03L06',22],['S04L02',34],['S05L03',48],['S05L04',76],['S05L06',84,'green']],84)+
-        '<p class="bars-cap">testy po lekcji</p>'+
+      html:heading('Tydzień w liczbach')+'<div class="stats-wrap">'+bars([['',1],['',12],['',22],['',34],['',48],['',76],['',84,'green']],84)+
+        '<p class="bars-cap">liczba testów</p>'+
         '<div class="tiles reveal" data-reveal="1"><div class="tile"><b>5</b><span>skilli</span></div><div class="tile"><b>2</b><span>hooki</span></div><div class="tile"><b>4</b><span>shardy w CI</span></div><div class="tile tile-rose"><b>1</b><span>prawdziwe zamówienie</span></div></div></div>'}
   ];
 
@@ -296,7 +297,7 @@
       notes:'Prawdziwa aplikacja z kursu, a na liście 200 produktów z generatora. Na żywym backendzie jest ich 8.\nKlik. Ręczne dodanie dwustu rekordów przez panel administracyjny nie ma większego sensu, skoro w teście możemy utworzyć je jedną funkcją. To zdanie z lekcji S01L02.',
       html:heading('200 produktów jedną funkcją')+body('side',shotFrame('products-200',{spots:zoomKey('products-200','summary',{x:700,y:430,scale:1.8})})+
         '<div class="stack-v"><div class="big-num"><b data-count="200">200</b><span data-edit>produktów z generatora</span></div>'+smallCode(['generateProducts(200)'],'one-line')+
-        reveal(1,quote('Ręczne dodanie dwustu rekordów przez panel administracyjny nie ma większego sensu.','S01L02'))+'</div>')},
+        reveal(1,quote('Ręczne dodanie dwustu rekordów przez panel administracyjny nie ma większego sensu.'))+'</div>')},
     {id:'faker-dane',chapter:2,title:'Losowe, ale zgodne z kontraktem',layout:'faker',seconds:70,reveals:2,field:{density:'sparse',calm:.3},
       point:'Generator losuje to, co nieistotne, a test ustawia to, co sprawdza.',
       notes:'Generator powstał na podstawie prawdziwej odpowiedzi z panelu Network, więc agent nie zgadywał nazw pól ani typów.\nPola z Fakera zmieniają się przy każdym wywołaniu. Kategoria pochodzi z enuma znanego aplikacji.\nKlik. overrides: test ustawia dokładnie te pola, które sprawdza, na przykład nazwę i cenę laptopa.\nKlik. createdAt i updatedAt mają tę samą wartość, tak jak w prawdziwej odpowiedzi. Skąd ta poprawka, zobaczymy w pętli z agentem.',
@@ -328,7 +329,7 @@
       texts:['Skill har-to-mock odświeża products.json z prawdziwego API','Usunąć replay z HAR razem z nagrywaniem diagnostycznym','Nagranie HAR per test jest potrzebne do diagnozy','Replay znika, nagranie zostaje','Whitelist pól, czysty products.json w diffie'],
       point:'Skill jest instrukcją dla agenta, nie systemem uprawnień.',
       notes:'Zlecenie z S02L04: zapisać procedurę odświeżania mocka jako skill har-to-mock.\nKlik. Agent proponuje usunięcie replayu z HAR razem z konfiguracją nagrywania.\nKlik. Nagranie per test przydaje się w diagnostyce. Zobaczymy to w rozdziale 07.\nKlik. Zatrzymujemy agenta i precyzujemy decyzję. Bezpośredni replay znika, nagranie diagnostyczne zostaje. Nawet sensownie brzmiący plan trzeba przeczytać przed akceptacją.\nKlik. Tymczasowy spec nagrywa odpowiedź, skrypt przepisuje tylko dozwolone pola, a w repozytorium zostaje czysty products.json. Po zadaniu i tak sprawdzamy git status i diff.',
-      extra:reveal(4,quote('Skill jest instrukcją dla agenta, nie systemem uprawnień.','S02L04'),'loop-extra')}),
+      extra:reveal(4,quote('Skill jest instrukcją dla agenta, nie systemem uprawnień.'),'loop-extra')}),
     {id:'trzy-zrodla',chapter:2,title:'Trzy źródła danych',layout:'grid',seconds:50,reveals:1,field:{density:'sparse',calm:.4},
       point:'Każde źródło daje dublerowi inny materiał, a JSON pozostaje migawką kontraktu.',
       notes:'Generator daje pełną kontrolę nad przypadkami brzegowymi. HAR odtwarza wycinek prawdziwej komunikacji. Oczyszczony JSON to mała migawka, którą przejrzysz w diffie.\nKlik. Świeższy JSON także może się zestarzeć. To kontrolowana migawka kontraktu i do tego problemu wracamy w rozdziale 05.',
@@ -423,10 +424,10 @@
         reveal(1,'<p class="quiz-q2" data-edit>W ilu z tych 84 testów asercja zależy od prawdziwej odpowiedzi API z tym polem?</p>')+'</div></div>'},
     {id:'quiz-odpowiedz',chapter:5,title:'0 z 84',layout:'quiz',seconds:100,reveals:2,field:{density:'sparse',calm:.3},
       point:'Zestaw na mockach nie ma jak zauważyć zmiany kontraktu.',
-      notes:'Odpowiedź: 0 z 84. To wynik analizy kodu S05/L06, nie pomiar. Tabela test po teście jest w notes/drift-analysis.md.\nKlik. 76 testów dostaje produkty wyłącznie z mocków. 7 testów logowania i nawigacji dotyka żywego backendu, ale nie sprawdza danych produktów. 1 test, productDetailsRealApi, dostaje prawdziwą odpowiedź z tym polem, ale sam nadpisuje stockQuantity na 0, więc jego asercja zależy od wartości z testu.\nKlik. Zielony zestaw potwierdza zachowanie frontendu dla danych z mocków. O zgodności z API nic nie mówi. To nie wada tych testów, tylko granica techniki.',
+      notes:'Odpowiedź: 0 z 84. To wynik analizy kodu z kursu, nie pomiar. Tabela test po teście jest w notes/drift-analysis.md.\nKlik. 76 testów dostaje produkty wyłącznie z mocków. 7 testów logowania i nawigacji dotyka żywego backendu, ale nie sprawdza danych produktów. 1 test, productDetailsRealApi, dostaje prawdziwą odpowiedź z tym polem, ale sam nadpisuje stockQuantity na 0, więc jego asercja zależy od wartości z testu.\nKlik. Zielony zestaw potwierdza zachowanie frontendu dla danych z mocków. O zgodności z API nic nie mówi. To nie wada tych testów, tylko granica techniki.',
       html:heading('0 z 84')+'<div class="quiz-wrap" data-verdicts="tak:0,nie:84,nierozstrzygalne:0">'+
         '<div class="dots-stack"><div class="until" data-until="1">'+dots([[84,'green']])+'</div><div class="reveal" data-reveal="1">'+dots([[76,'green'],[7,'blue'],[1,'amber']])+'</div></div>'+
-        '<div class="quiz-text"><p class="quiz-big" data-edit>0 z 84</p><p class="quiz-note" data-edit>wynik analizy kodu S05/L06, nie pomiar</p>'+
+        '<div class="quiz-text"><p class="quiz-big" data-edit>0 z 84</p><p class="quiz-note" data-edit>wynik analizy kodu z kursu, nie pomiar</p>'+
         reveal(1,'<ul class="legend"><li class="lg-green"><b>76</b><span data-edit>dane wyłącznie z mocków</span></li><li class="lg-blue"><b>7</b><span data-edit>żywy backend, asercje bez produktów</span></li><li class="lg-amber"><b>1</b><span data-edit>prawdziwa odpowiedź, pole nadpisane w teście</span></li></ul>')+'</div></div>'+
         reveal(2,callout({title:'Granica techniki',text:'Zielony zestaw potwierdza zachowanie frontendu dla danych z mocków. O zgodności z API nic nie mówi.'}),'bottom-callout')},
     {id:'api-docs',chapter:5,title:'Kontrakt leży pod /v3/api-docs',layout:'grid',seconds:70,reveals:1,field:{density:'sparse',calm:.3},
@@ -479,8 +480,7 @@
     {id:'claude-md',chapter:6,title:'CLAUDE.md rośnie',layout:'stats',seconds:70,reveals:1,field:{density:'sparse',calm:.3},
       point:'Plik ładowany zawsze rośnie, więc procedury przenosimy do skilli.',
       notes:'Liczba linii CLAUDE.md po kolejnych lekcjach: 89 na starcie, 592 na koniec tygodnia.\nKlik. Uczciwie: to więcej, niż sam zalecam. CLAUDE.md jest ładowany przy każdym zadaniu. Procedury potrzebne tylko czasem lepiej trzymać w skillach.',
-      html:heading('CLAUDE.md rośnie')+'<div class="stats-wrap">'+bars([['S01L03',89],['S04L02',144],['S04L03',240],['S05L01',406],['S05L06',592,'amber']],592)+
-        '<p class="bars-cap">linie w CLAUDE.md po lekcji</p>'+reveal(1,callout({title:'Procedury do skilli',text:'CLAUDE.md ładuje się przy każdym zadaniu. To, co potrzebne czasem, trzymamy w skillach.'}),'stats-side')+'</div>'},
+      html:heading('CLAUDE.md rośnie')+'<div class="stats-wrap">'+bars([['',89],['',144],['',240],['',406],['',592,'amber']],592)+reveal(1,callout({title:'Procedury do skilli',text:'CLAUDE.md ładuje się przy każdym zadaniu. To, co potrzebne czasem, trzymamy w skillach.'}),'stats-side')+'</div>'},
     {id:'skille',chapter:6,title:'5 skilli z tygodnia',layout:'skills',seconds:100,reveals:2,field:{density:'sparse',calm:.3},
       point:'Skill to procedura na żądanie, a jego description mówi agentowi, kiedy po niego sięgnąć.',
       notes:'Pięć skilli, razem około tysiąca linii. Każdy powstał z konkretnej pracy w lekcji.\nKlik. CLAUDE.md jest ładowany zawsze, skill na żądanie. Pole description odpowiada na pytanie: kiedy mam po to sięgnąć?\nKlik. Najdłuższa procedura, cover-page-with-mocks, ma 7 faz. Od eksploracji przez MCP i kontrakt OpenAPI po audyt backendu po zestawie.',
@@ -509,12 +509,12 @@
   const ch7=[
     chapterSlide({chapter:7,id:'rozdzial-7',title:'Zielone lokalnie, czerwone w CI',sub:'Sharding, raporty i diagnoza',lessons:['S04L05','S05L01','S05L02'],
       point:'Zestaw w CI i droga od czerwonego joba do przyczyny.',notes:'Zestaw działa lokalnie. Teraz CI na GitHubie i diagnoza testu, który pada.'}),
-    {id:'sharding',chapter:7,title:'4 shardy, 1 raport',layout:'shards',seconds:110,reveals:2,field:{density:'sparse',calm:.3},
+    {id:'sharding',chapter:7,title:'4 shardy, 1 raport',layout:'shards',seconds:110,reveals:0,field:{density:'sparse',calm:.3},
       point:'Każdy shard robi część testów, a merge-reports składa jeden raport HTML.',
-      notes:'Workflow z S05L01. quality-gate sprawdza typy i Biome. Potem macierz 4 shardów. Każdy dostaje 21 z 84 testów, bo fullyParallel dzieli pojedyncze testy.\nKlik. fail-fast: false pozwala dokończyć pozostałym shardom, gdy jeden pada. Na CI reporter blob, a osobny job merge-reports składa jeden raport HTML.\nKlik. Bloby żyją 1 dzień, raport HTML 30 dni.',
+      notes:'Workflow z S05L01. quality-gate sprawdza typy i Biome. Potem macierz 4 shardów. Każdy dostaje 21 z 84 testów, bo fullyParallel dzieli pojedyncze testy.\nfail-fast: false pozwala dokończyć pozostałym shardom, gdy jeden pada. Na CI reporter blob, a osobny job merge-reports składa jeden raport HTML.\nBloby żyją 1 dzień, raport HTML 30 dni.',
       html:heading('4 shardy, 1 raport')+'<div class="pipeline" data-move>'+node('qg','quality-gate','route')+
         '<div class="lanes">'+[1,2,3,4].map(i=>'<div class="lane" data-node="shard-'+i+'"><b>shard '+i+'/4</b><span>21 testów</span></div>').join('')+'</div>'+node('merge','merge-reports','route')+node('report','raport HTML','api')+'</div>'+
-        '<div class="chips-row pipe-chips"><span class="reveal" data-reveal="1">'+chip('fail-fast: false')+chip("reporter: 'blob'")+chip('merge-reports --reporter html')+'</span><span class="reveal" data-reveal="2">'+chip('blob: 1 dzień')+chip('HTML: 30 dni','green')+'</span></div>'},
+        ''},
     {id:'koszt',chapter:7,title:'4 maszyny też kosztują',layout:'grid',seconds:60,reveals:1,field:{density:'sparse',calm:.3},
       point:'Sharding opłaca się dopiero przy długim zestawie.',
       notes:'Uczciwe liczby z S05L01 przy 34 testach. Jeden runner: około 1,1 minuty. 4 shardy: od 55 sekund do 1 minuty i 19 sekund każdy, razem ponad 4 minuty pracy maszyn.\nKażdy runner instaluje zależności, przeglądarkę i robi global setup. Przy małym zestawie ten koszt zjada zysk.\nKlik. Workery lokalnie: 1 to około 69 s, 2 to około 43 do 46 s, 4 to 38 s. 8 workerów nie przyspieszyło niczego, więc wróciliśmy do 4.',
@@ -529,12 +529,12 @@
     {id:'diagnoza',chapter:7,title:'Od czerwonego joba do przyczyny',layout:'loop',seconds:150,reveals:6,field:{density:'sparse',calm:.3},
       point:'Diagnoza zaczyna się od zebrania dowodów i odtworzenia błędu.',
       notes:'Ścieżka z S05L02, krok po kroku. Raport HTML filtrowany do failed pokazuje komunikat asercji.\nKlik. Zrzut ekranu: mysz zamiast laptopa.\nKlik. Trace Viewer: oś czasu, DOM, konsola i ruch sieciowy. Trace można otworzyć też na trace.playwright.dev.\nKlik. Copy prompt daje agentowi Error Context. Agent proponuje przywrócenie różnych ID, zamiast zgadywać po nazwie testu.\nKlik. Lokalny przebieg daje ten sam błąd, więc to nie runner.\nKlik. network.har: odpowiedź /api/v1/products/2 to Mock Mouse. Frontend pokazuje to, co dostał.\nKlik. MCP na żywej aplikacji: prawdziwe ID się nie powtarzają. Przyczyna leży w danych mocka. priceOf() przez find() bierze laptopa, a ostatnio zarejestrowana trasa /products/2 oddaje mysz.',
-      html:heading('Od czerwonego joba do przyczyny')+kicker('Diagnoza · S05L02')+phases([['Raport','filtr failed','blue'],['Zrzut','mysz zamiast laptopa','blue'],['Trace','oś czasu, DOM, sieć','purple'],['Error Context','Copy prompt dla agenta','purple'],['Lokalnie','ten sam błąd','amber'],['network.har','/products/2 to mysz','amber'],['MCP','żywe ID bez duplikatów','green']],'phases-7')+
+      html:heading('Od czerwonego joba do przyczyny')+kicker('Diagnoza')+phases([['Raport','filtr failed','blue'],['Zrzut','mysz zamiast laptopa','blue'],['Trace','oś czasu, DOM, sieć','purple'],['Error Context','Copy prompt dla agenta','purple'],['Lokalnie','ten sam błąd','amber'],['network.har','/products/2 to mysz','amber'],['MCP','żywe ID bez duplikatów','green']],'phases-7')+
         reveal(6,callout({title:'Przyczyna w danych mocka',text:'priceOf() bierze laptopa przez find(), a ostatnia trasa /products/2 oddaje mysz.',edge:'rose'}),'loop-extra')},
-    {id:'diagnoza-cytat',chapter:7,title:'Diagnoza zaczyna się od dowodów',layout:'quote',seconds:40,reveals:1,field:{density:'dense',calm:.6},
+    {id:'diagnoza-cytat',chapter:7,title:'Diagnoza zaczyna się od dowodów',layout:'quote',seconds:40,reveals:0,field:{density:'dense',calm:.6},
       point:'Artefakty muszą istnieć, zanim test padnie.',
-      notes:'Cytat z lekcji S05L02.\nKlik. Warunek, żeby to działało: trace przy błędzie, zrzut przy błędzie i HAR dla każdego testu. Pamiętacie audyt? trace on-first-retry przy retries 0 nigdy nie powstawał.',
-      html:quote('Diagnoza zaczyna się od zebrania dowodów i odtworzenia błędu.','S05L02')+reveal(1,'<div class="chips-row quote-chips">'+chip("trace: 'retain-on-failure'",'green')+chip("screenshot: 'only-on-failure'",'green')+chip('network.har dla każdego testu','green')+'</div>')}
+      notes:'Cytat z lekcji S05L02.\nWarunek, żeby to działało: trace przy błędzie, zrzut przy błędzie i HAR dla każdego testu. Pamiętacie audyt? trace on-first-retry przy retries 0 nigdy nie powstawał.',
+      html:quote('Diagnoza zaczyna się od zebrania dowodów i odtworzenia błędu.')}
   ];
 
   const ch8=[
@@ -545,7 +545,7 @@
       point:'Zachowanie po wyjątku w handlerze nie jest gwarancją w żadną stronę.',
       notes:'Obserwacja z S05L03 jest jedna. W tamtej sesji MCP handler rzucił wyjątek, a POST dotarł do żywego API.\nKlik. Sprawdziłem to lokalnie, na własnym serwerze, bez żywego API. Biblioteka Playwright 1.62.1: 4 próby, za każdym razem request zawisł, 0 POST-ów dotarło. Playwright MCP w obecnej wersji: 4 próby, raz POST dotarł do serwera, 3 razy zawisł. Szczegóły w notes/r1-experiment.md. W kodzie Playwrighta wyjątek z handlera jest przekazywany dalej.\nKlik. Nie wolno polegać na tym, co się stanie po wyjątku. Handler nie może rzucać, a zapis musi zablokować coś, co nie zależy od promptu.',
       html:heading('Co wiemy, czego nie twierdzimy')+body('cols-3 mid',
-        card({bar:'rose',title:'S05L03',text:'w jednej sesji MCP wyjątek w handlerze i POST na żywym API'})+
+        card({bar:'rose',title:'Sesja z kursu',text:'w jednej sesji MCP wyjątek w handlerze i POST na żywym API'})+
         card({bar:'blue',title:'Playwright 1.62.1',text:'lokalnie 0 z 4 POST, request zawisł',step:1})+
         card({bar:'purple',title:'Playwright MCP dziś',text:'lokalnie 1 z 4 POST dotarł, 3 zawisły',step:1}))+
         reveal(2,callout({title:'Wniosek',text:'Zachowanie po wyjątku nie jest gwarancją w żadną stronę. Handler nie może rzucać.'}),'bottom-callout')},
@@ -573,7 +573,7 @@
       html:heading('Zielony raport to za mało')+body('cols-2 mid',
         card({bar:'amber',title:'Probe spec',text:'Place Order bez mocka',extra:'<p class="ex">'+mono('500 Order creation blocked by test fixture')+'</p>'})+
         card({bar:'green',title:'Audyt backendu',text:'stan zamówień przed i po zestawie',step:1}))+
-        reveal(1,quote('Zielony raport potwierdza asercje, ale sam nie dowodzi, że żaden mock nie przepuścił mutacji.','S05L03'),'bottom-quote')},
+        reveal(1,quote('Zielony raport potwierdza asercje, ale sam nie dowodzi, że żaden mock nie przepuścił mutacji.'),'bottom-quote')},
     {id:'warstwy',chapter:8,title:'Warstwy obrony',layout:'layers',seconds:80,reveals:4,field:{density:'sparse',calm:.3},
       point:'Blokada w kodzie testów działa nawet wtedy, gdy zawiedzie prompt.',
       notes:'Wszystkie warstwy razem. Prompt to informacja.\nKlik. CLAUDE.md i skill to instrukcje, agent może je pominąć.\nKlik. Hook działa przy zdarzeniu agenta, ale tylko tam, gdzie go skonfigurowaliśmy.\nKlik. writeGuard jest w kodzie testów i działa fail-closed dla requestów ze swojej listy, które do niego zejdą.\nKlik. Audyt backendu po zestawie jest dowodem po fakcie.',
@@ -595,7 +595,7 @@
     {id:'final',chapter:9,title:'Reżyserem zostajesz Ty',layout:'final',seconds:50,reveals:0,field:{density:'dense',calm:1},
       point:'Agent pomaga przygotować scenę, ale decyzja zostaje po stronie testera.',
       notes:'Zdanie zamykające kurs, z lekcji S05L06.',
-      html:quote('Agent pomaga przygotować scenę, ale decyzja o tym, co i po co testujemy, zostaje po stronie testera.','S05L06')+'<img class="cover-wordmark" src="assets/brand/aitesters-wordmark.png" alt="AI_Testers">'},
+      html:quote('Agent pomaga przygotować scenę, ale decyzja o tym, co i po co testujemy, zostaje po stronie testera.')+'<img class="cover-wordmark" src="assets/brand/aitesters-wordmark.png" alt="AI_Testers">'},
     {id:'pytania',chapter:9,title:'Pytania',layout:'statement',seconds:600,qa:true,reveals:0,field:{density:'dense',calm:.8},
       point:'Q&A.',notes:'Około 10 minut na pytania. Czas Q&A nie wlicza się do 80 minut treści.',
       html:statement('Pytania?','big')+'<img class="cover-wordmark" src="assets/brand/aitesters-wordmark.png" alt="">'},

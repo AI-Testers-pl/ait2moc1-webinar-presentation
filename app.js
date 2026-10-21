@@ -86,9 +86,25 @@
     keepShortWords(article());
     window.DECK_EDITOR.bindSlide(host,slide.id);
     syncReveals(false);fitStage();
+    placeCallouts(article());
     window.DECK_FIELD?.scene(slide.field||{},{instant:!play,frozen:editing()||reduced()});
     window.DECK_MOTION?.enter(slide,article(),{play,source,previous:shown,index});
     drawFrame=requestAnimationFrame(()=>{drawFrame=0;window.DECK_MOTION?.settle?.(slide,article(),nav.state().step);});
+  }
+  // A closing callout or quote sits right under the slide's content instead of at the footer. Layout boxes only,
+  // measured before any entrance animation, so hidden steps count as if they were shown.
+  function placeCallouts(root){
+    const callouts=root.querySelectorAll(':scope > .bottom-callout,:scope > .bottom-quote');
+    if(!callouts.length)return;
+    const skip='.slide-heading,.slide-footer,.deck-progress,.net-strip,.kicker-s,.poza-top,.bottom-callout,.bottom-quote';
+    const top=el=>{let y=0;for(let n=el;n&&n!==root;n=n.offsetParent)y+=n.offsetTop;return y;};
+    let bottom=0;
+    root.querySelectorAll('*').forEach(el=>{
+      if(el.closest(skip)||el.matches('.body,.stats-wrap')||!el.offsetHeight)return;
+      bottom=Math.max(bottom,top(el)+el.offsetHeight);
+    });
+    let y=bottom+48;
+    callouts.forEach(c=>{c.style.bottom='auto';c.style.top=Math.min(y,975-c.offsetHeight)+'px';y+=c.offsetHeight+20;});
   }
   // Polish typography: a one-letter word (i, w, z, o, a, u) never ends a line. Code stays untouched.
   function keepShortWords(root){

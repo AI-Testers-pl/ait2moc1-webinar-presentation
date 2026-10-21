@@ -219,6 +219,13 @@
         footerIn(a);
       }
     },
+    hak:{
+      reveal:{
+        1:(ctx,els)=>sceneSwap(ctx,1,els),
+        2:(ctx,els)=>sceneSwap(ctx,2,els),
+        3:(ctx,els)=>els.forEach(el=>fadeUp(el,0,{distance:20,duration:700}))
+      }
+    },
     agenda:{
       enter(ctx){
         defaultEnter(ctx);
@@ -288,9 +295,15 @@
       }
     },
     sharding:{
+      // Tests keep flowing through the four shards into one report while the slide is on screen.
       enter(ctx){
         defaultEnter(ctx);
-        later(900,()=>[1,2,3,4].forEach(i=>field()?.packet({path:['qg',{node:'shard-'+i,side:'left'},{node:'shard-'+i,side:'right'},'merge','report'],colors:[C().request,C().blue,C().mock,C().mock],speed:1100,delay:i*140})));
+        const run=()=>{
+          [1,2,3,4].forEach(i=>field()?.packet({path:['qg',{node:'shard-'+i,side:'left'},{node:'shard-'+i,side:'right'},'merge','report'],colors:[C().request,C().blue,C().mock,C().mock],speed:1100,delay:i*140,
+            onLeg:leg=>{if(leg===3&&i===4)field()?.ring('report',C().mock,{radius:60});}}));
+          later(4200,run);
+        };
+        later(900,run);
       }
     },
     warstwy:{
@@ -407,6 +420,15 @@
         if(leg===0){field()?.ring(to,C().mock,{radius:60});onArrive?.();}
         else onBack?.();
       }}));
+  }
+  // One scene leaves to the left while the next one arrives from the right.
+  function sceneSwap(ctx,step,els){
+    $$(ctx.article,'[data-until="'+step+'"]').filter(el=>el.matches('.hook-scene,.hook-cap')).forEach(el=>
+      A(el,[{visibility:'visible',opacity:1,transform:'none'},{visibility:'visible',opacity:0,transform:'translateX(-120px) scale(.96)'}],{duration:520,easing:EASE.accel,fill:'none'}));
+    els.forEach((el,i)=>{
+      if(el.matches('.net-row'))netRowIn(el,300);
+      else A(el,[{opacity:0,transform:'translateX(140px) scale(.97)'},{opacity:1,transform:'none'}],{duration:760,delay:260+i*60,easing:EASE.expo});
+    });
   }
   // A click in the real app sends a request to the stateful mock: the memory changes when the request arrives,
   // the screen and the Network row when the response comes back.
