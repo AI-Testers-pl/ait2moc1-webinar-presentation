@@ -212,9 +212,33 @@
         $$(a,'.lane-line').forEach((el,i)=>A(el,[{transform:'scaleX(0)'},{transform:'none'}],{duration:700,delay:1350+i*160,easing:EASE.expo}));
         fadeIn($(a,'.cover-wordmark'),1650,900);
         netIn(a,1900);
-        const row=$(a,'.net-row');
-        A(row,[{opacity:0},{opacity:0}],{duration:3150,fill:'backwards'});
-        later(2250,()=>roundTrip(ctx,{speed:900,onBack:()=>netRowIn(row,0)}));
+        // The request lights its path green on the way to page.route(); at the catch the lane to the backend
+        // is cut in red. Lit lane, cut and ✕ run on the clock, so a dropped packet still ends correct.
+        const row=$(a,'.net-row'),lit=$(a,'.lane-lit'),cut=$(a,'.lane-cut'),block=$(a,'.cover-block');
+        const START=2250,SPEED=720,LOOP=4200,ms=px=>px/SPEED*1000,leg=ms(nr.offsetLeft-nb.offsetLeft),caught=START+leg;
+        A(lit,[{transform:'scaleX(0)'},{transform:'none'}],{duration:ms(lit.offsetWidth),delay:START+ms(lit.offsetLeft-nb.offsetLeft),easing:'linear'});
+        A(cut,[{transform:'scaleX(0)'},{transform:'none'}],{duration:420,delay:caught+40,easing:EASE.out});
+        pop(block,caught+200);
+        A(na,[{borderColor:'#333',color:'#c8c8c8'},{borderColor:'#ff5c7c80',color:'#959595'}],{duration:500,delay:caught+300});
+        A(row,[{opacity:0},{opacity:0}],{duration:caught+leg,fill:'backwards'});
+        const bump=(el,k)=>A(el,[{transform:'translate(-50%,-50%)'},{transform:'translate(-50%,-50%) scale('+k+')',offset:.3},{transform:'translate(-50%,-50%)'}],{duration:560,fill:'none'});
+        const send=first=>field()?.packet({path:['browser','route','browser'],colors:[C().request,C().mock],speed:SPEED,size:1.35,onLeg:l=>{
+          if(l===0){
+            (first?[0,.12,.24]:[0,.12]).forEach((d,i)=>field()?.ring('route',C().mock,{radius:80+i*45,width:5-i,delay:d}));
+            field()?.burst('route',C().mock,{n:first?24:12,reach:first?150:100});
+            bump(nr,1.12);
+            A(nr,[{borderColor:'#34d399',boxShadow:'0 0 0 0 #34d39900'},{borderColor:'#34d399',boxShadow:'0 0 0 16px #34d39944',offset:.3},{boxShadow:'0 0 0 30px #34d39900'}],{duration:800,fill:'none'});
+            later(first?220:140,()=>{
+              field()?.ring('block',C().error,{radius:first?70:52,width:first?4:3});
+              if(first)field()?.burst('block',C().error,{n:14,reach:80});else bump(block,1.25);
+            });
+          }else{
+            field()?.ring('browser',C().mock,{radius:60});
+            if(first)netRowIn(row,0);
+          }
+        }});
+        const cycle=n=>{send(n===0);later(LOOP,()=>cycle(n+1));};
+        later(START,()=>cycle(0));
         footerIn(a);
       }
     },

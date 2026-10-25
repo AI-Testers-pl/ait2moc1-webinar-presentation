@@ -103,9 +103,11 @@
   const sample=[
     {id:'okladka',chapter:0,title:'Mockowanie API w erze agentów AI',layout:'cover',seconds:45,reveals:0,net:true,field:{density:'dense',calm:1},
       point:'Mock przechwytuje request, zanim ten dotrze do backendu.',
-      notes:'Przywitaj się i powiedz, czym jest ten webinar. To tydzień mockowania z kursu AI_Testers 2 w 80 minut, bez live codingu.\nPokaż pasek Network w prawym górnym rogu. Przez cały webinar pokazuje requesty, o których mówimy.\nPierwszy request właśnie wrócił z przeglądarki do przeglądarki. Zatrzymał go page.route() i nie dotarł do backendu. Klawisz R powtarza wejście tego slajdu.',
+      notes:'Przywitaj się i powiedz, czym jest ten webinar. To tydzień mockowania z kursu AI_Testers 2 w 80 minut, bez live codingu.\nPokaż pasek Network w prawym górnym rogu. Przez cały webinar pokazuje requesty, o których mówimy.\nZielona droga to request: z przeglądarki do page.route() i z powrotem. Droga do backendu jest przekreślona na czerwono, bo request do niego nie dociera. Animacja powtarza się, dopóki okładka jest na ekranie. Klawisz R powtarza wejście tego slajdu.',
       html:'<p class="cover-kicker" data-edit>Webinar AI_Testers 2</p><h1 class="cover-title" data-edit>Mockowanie API<br>w erze agentów AI</h1>'+
-        '<i class="lane-line lane-a"></i><i class="lane-line lane-b is-idle"></i>'+node('browser','Przeglądarka')+node('route','<span class="mono">page.route()</span>')+node('api','Backend')+
+        '<i class="lane-line lane-a"></i><i class="lane-line lane-b is-idle"></i><i class="lane-lit lane-a" aria-hidden="true"></i><i class="lane-cut lane-b" aria-hidden="true"></i>'+
+        node('browser','Przeglądarka')+node('route','<span class="mono">page.route()</span>')+node('api','Backend')+
+        '<i class="cover-block" data-node="block" aria-hidden="true"></i>'+
         '<img class="cover-wordmark" src="assets/brand/aitesters-wordmark.png" alt="AI_Testers">'+
         netStrip([netRow({m:'GET',p:'/api/v1/products',s:'200',src:'mock'})])},
 

@@ -195,6 +195,13 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .layout-cover .node-api{left:1400px;top:744px}
 .layout-cover .lane-a{left:620px;top:743px;width:240px}
 .layout-cover .lane-b{left:1068px;top:743px;width:240px}
+/* The request's path to page.route() lit green; the lane to the backend cut in red. */
+.layout-cover .lane-lit{position:absolute;height:5px;margin-top:-1px;border-radius:3px;background:linear-gradient(90deg,#10b981,#34d399);box-shadow:0 0 16px #34d399aa,0 0 4px #34d399;transform-origin:left;z-index:2}
+.layout-cover .lane-cut{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#ff5c7c 0 14px,transparent 14px 26px);filter:drop-shadow(0 0 5px #ff5c7caa);transform-origin:left;z-index:2}
+.layout-cover .cover-block{position:absolute;left:1188px;top:744px;width:52px;height:52px;border-radius:50%;background:#160609;border:2px solid #ff5c7c;box-shadow:0 0 18px #ff5c7c66;transform:translate(-50%,-50%);z-index:3}
+.layout-cover .cover-block::before,.layout-cover .cover-block::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:3px;border-radius:2px;background:#ff5c7c;transform:translate(-50%,-50%) rotate(45deg)}
+.layout-cover .cover-block::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.layout-cover .node-api{border-color:#ff5c7c80;color:var(--dim)}
 .layout-cover .cover-wordmark{position:absolute;left:0;right:0;top:852px;width:500px;height:auto;margin:0 auto}
 .layout-cover .net-strip{top:34px}
 

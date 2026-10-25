@@ -140,10 +140,10 @@
   }
   function reducedMotion(){return global.document?.documentElement.dataset.motion==='reduce';}
   // A request: legs between waypoints, a colour per leg, an ending. Returns an id for release().
-  function packet({path,colors=[],color=COLORS.request,speed=1000,delay=0,end='fade',hold=false,bend=0,onLeg}={}){
+  function packet({path,colors=[],color=COLORS.request,speed=1000,delay=0,end='fade',hold=false,bend=0,size=1,onLeg}={}){
     if(!pctx||reducedMotion()||frozen||!path||path.length<2)return null;
     const id=++ids,points=path.map(anchor);
-    packets.push({id,points,colors:path.slice(1).map((_,i)=>colors[i]||color),leg:0,u:0,speed,wait:delay/1000,end,hold,bend,onLeg,trail:[],state:'move',fade:1});
+    packets.push({id,points,colors:path.slice(1).map((_,i)=>colors[i]||color),leg:0,u:0,speed,wait:delay/1000,end,hold,bend,size,onLeg,trail:[],state:'move',fade:1});
     startPackets();
     return id;
   }
@@ -200,11 +200,11 @@
       for(let i=0;i<p.trail.length;i+=2){
         const k=i/p.trail.length;
         pctx.globalAlpha=alpha*k*.5;pctx.fillStyle=color;
-        pctx.beginPath();pctx.arc(p.trail[i],p.trail[i+1],3+5*k,0,Math.PI*2);pctx.fill();
+        pctx.beginPath();pctx.arc(p.trail[i],p.trail[i+1],(3+5*k)*p.size,0,Math.PI*2);pctx.fill();
       }
       const pulse=p.state==='held'?1+.25*Math.sin(performance.now()/160):1;
-      pctx.globalAlpha=alpha*.28;pctx.beginPath();pctx.arc(x,y,20*pulse,0,Math.PI*2);pctx.fill();
-      pctx.globalAlpha=alpha;pctx.beginPath();pctx.arc(x,y,9,0,Math.PI*2);pctx.fill();
+      pctx.globalAlpha=alpha*.28;pctx.beginPath();pctx.arc(x,y,20*pulse*p.size,0,Math.PI*2);pctx.fill();
+      pctx.globalAlpha=alpha;pctx.beginPath();pctx.arc(x,y,9*p.size,0,Math.PI*2);pctx.fill();
       pctx.globalAlpha=1;
     }
     packets=packets.filter(p=>p.fade>0);
