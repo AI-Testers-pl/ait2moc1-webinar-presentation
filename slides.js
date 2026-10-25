@@ -20,11 +20,11 @@
     '<pre class="code-body"><code>'+lines.map(codeLine).join('')+'</code></pre>'+
     '<div class="code-status">'+status.map(([at,until,text],i)=>'<div class="'+cls(at||null,until)+'"'+steps(at||null,until)+'><b>'+(i+1)+'</b><span data-edit>'+text+'</span></div>').join('')+'</div></section>';
 
-  // Network strip: METHOD /path STATUS source, one row per request of the slide.
+  // Network strip: METHOD /path STATUS source, one row per request of the slide; src:null leaves the source out.
   const statusClass=s=>/^2/.test(s)?'s-ok':/^[45]/.test(s)?'s-err':'s-fail';
-  const netRow=({m,p,s='',src='mock',at,until,count,note,alarm})=>'<div class="net-row '+cls(at,until)+(alarm?' is-alarm':'')+'"'+steps(at,until)+'>'+
+  const netRow=({m,p,s='',src='mock',at,until,count,note,alarm})=>'<div class="net-row '+cls(at,until)+(alarm?' is-alarm':'')+(src?'':' no-src')+'"'+steps(at,until)+'>'+
     '<span class="m m-'+m.toLowerCase()+'">'+m+'</span><span class="p">'+esc(p)+(count?'<span class="net-count">'+count+'</span>':'')+'</span>'+
-    '<span class="s '+statusClass(s)+'">'+esc(s)+'</span><span class="src src-'+src+'">'+{mock:'mock',real:'real',guard:'guard',none:'brak'}[src]+'</span>'+
+    '<span class="s '+statusClass(s)+'">'+esc(s)+'</span>'+(src?'<span class="src src-'+src+'">'+{mock:'mock',real:'real',guard:'guard',none:'brak'}[src]+'</span>':'')+
     (note?'<span class="note">'+note+'</span>':'')+'</div>';
   const netStrip=(rows,{empty}={})=>'<aside class="net-strip" aria-label="Panel Network">'+'<div class="net-head"><i></i>Network</div>'+
     (empty?'<div class="net-empty '+cls(null,empty)+'"'+steps(null,empty)+'>Brak requestów</div>':'')+rows.join('')+'</aside>';
@@ -218,8 +218,8 @@
           .map(([t,shot,at,until,region],i)=>'<div class="hook-cap '+cls(at,until)+'"'+steps(at,until)+'><span class="hook-count">'+(i+1)+' / 3</span><p class="hook-line" data-edit>'+t+'</p></div>'+
             '<figure class="hook-scene '+cls(at,until)+'"'+steps(at,until)+'>'+shotFrame(shot,{spots:typeof region==='string'?zoomKey(shot,region,{x:40,y:470,scale:1.25}):zoom(shot,region,{x:40,y:440,scale:1.3})})+'</figure>').join('')+
         reveal(3,statement('Na prawdziwym backendzie ciężko takie stany otrzymać. W teście ustawiasz je na żądanie.'),'hook-punch')+
-        netStrip([netRow({m:'GET',p:'/api/v1/products',s:'500',src:'mock',until:1}),netRow({m:'GET',p:'/api/v1/products',s:'',src:'mock',at:1,until:2,note:'odpowiedź wstrzymana'}),
-          netRow({m:'GET',p:'/api/v1/products',s:'200',src:'mock',at:2,note:'pusta tablica []'})])},
+        netStrip([netRow({m:'GET',p:'/api/v1/products',s:'500',src:null,until:1}),netRow({m:'GET',p:'/api/v1/products',s:'',src:null,at:1,until:2,note:'odpowiedź wstrzymana'}),
+          netRow({m:'GET',p:'/api/v1/products',s:'200',src:null,at:2,note:'pusta tablica []'})])},
     {id:'cena',chapter:0,title:'Ta kontrola ma swoją cenę',layout:'grid',seconds:60,reveals:2,field:{density:'sparse',calm:.5},
       point:'Mock nie wie o zmianie kontraktu, a agent nie zawsze trzyma się promptu.',
       notes:'Mockowanie daje pełną kontrolę nad tym, co widzi frontend. Ta kontrola ma swoją cenę i o niej jest ten webinar.\nKlik. Mock nie wie, że backend właśnie zmienił kontrakt. Wracamy do tego w rozdziale 05.\nKlik. Agent AI, który pomaga pisać testy, nie zawsze trzyma się instrukcji z promptu. Historia prawdziwego zamówienia jest w rozdziale 08.',

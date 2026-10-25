@@ -83,6 +83,7 @@ h1,h2,h3,p,figure,blockquote{margin:0}
 .net-head i{width:10px;height:10px;border-radius:50%;background:#ff5c7c;box-shadow:0 0 10px #ff5c7c}
 .net-empty{padding:12px 18px;font-family:var(--font);font-size:20px;color:#6b6b6b}
 .net-row{display:grid;grid-template-columns:86px 1fr 104px 96px;align-items:center;gap:10px;padding:9px 18px;border-bottom:1px solid #1d1d1d;white-space:nowrap}
+.net-row.no-src{grid-template-columns:86px 1fr 104px}
 .net-row:last-of-type{border-bottom:0}
 .net-row.reveal:not(.is-visible),.net-row.until.is-gone,.net-legend.reveal:not(.is-visible),.net-empty.until.is-gone{display:none}
 .net-row .m{font-weight:700;color:#93c5fd}.net-row .m-post{color:#fcd34d}.net-row .m-delete{color:#fda4af}
