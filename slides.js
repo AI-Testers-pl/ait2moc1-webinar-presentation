@@ -10,8 +10,15 @@
 
   const heading=title=>'<header class="slide-heading" data-move><h1 data-edit>'+title+'</h1></header>';
   const reveal=(step,html,extra='')=>'<div class="reveal '+extra+'" data-reveal="'+step+'">'+html+'</div>';
-  const node=(name,label,kind=name)=>'<span class="node node-'+kind+'" data-node="'+name+'">'+label+'</span>';
+  // A {"step":"state"} map becomes data-steps; app.js puts the current step's state in data-state.
+  const stepped=map=>map?' data-steps="'+attr(map)+'"':'';
+  const node=(name,label,kind=name,map)=>'<span class="node node-'+kind+'" data-node="'+name+'"'+stepped(map)+'>'+label+'</span>';
   const anchor=(name,x,y)=>'<i class="anchor" data-node="'+name+'" style="left:'+x+'px;top:'+y+'px" aria-hidden="true"></i>';
+  // Lane effects: the request's path lit green, a lane it never takes cut in red with a ✕ on it. A map with "off"
+  // hides one for some steps; motion.js times them to the packets.
+  const lit=(lane,map)=>'<i class="lane-lit '+lane+'"'+stepped(map)+' aria-hidden="true"></i>';
+  const cut=(lane,map)=>'<i class="lane-cut '+lane+'"'+stepped(map)+' aria-hidden="true"></i>';
+  const block=(name,map)=>'<i class="lane-block '+name+'" data-node="'+name+'"'+stepped(map)+' aria-hidden="true"></i>';
 
   // Code: monochrome lines, comments dimmed, focus driven by data-steps.
   const codeLine=line=>'<span class="code-line">'+esc(line).replace(/(\/\/ .*|\/\* .*? \*\/)/,'<span class="c">$1</span>')+'</span>';
@@ -105,9 +112,8 @@
       point:'Mock przechwytuje request, zanim ten dotrze do backendu.',
       notes:'Przywitaj się i powiedz, czym jest ten webinar. To tydzień mockowania z kursu AI_Testers 2 w 80 minut, bez live codingu.\nPokaż pasek Network w prawym górnym rogu. Przez cały webinar pokazuje requesty, o których mówimy.\nZielona droga to request: z przeglądarki do page.route() i z powrotem. Droga do backendu jest przekreślona na czerwono, bo request do niego nie dociera. Animacja powtarza się, dopóki okładka jest na ekranie. Klawisz R powtarza wejście tego slajdu.',
       html:'<p class="cover-kicker" data-edit>Webinar AI_Testers 2</p><h1 class="cover-title" data-edit>Mockowanie API<br>w erze agentów AI</h1>'+
-        '<i class="lane-line lane-a"></i><i class="lane-line lane-b is-idle"></i><i class="lane-lit lane-a" aria-hidden="true"></i><i class="lane-cut lane-b" aria-hidden="true"></i>'+
-        node('browser','Przeglądarka')+node('route','<span class="mono">page.route()</span>')+node('api','Backend')+
-        '<i class="cover-block" data-node="block" aria-hidden="true"></i>'+
+        '<i class="lane-line lane-a"></i><i class="lane-line lane-b is-idle"></i>'+lit('lane-a')+cut('lane-b')+
+        node('browser','Przeglądarka')+node('route','<span class="mono">page.route()</span>')+node('api','Backend','api',{0:'cut'})+block('block-b')+
         '<img class="cover-wordmark" src="assets/brand/aitesters-wordmark.png" alt="AI_Testers">'+
         netStrip([netRow({m:'GET',p:'/api/v1/products',s:'200',src:'mock'})])},
 
@@ -226,12 +232,6 @@
       html:heading('Ta kontrola ma swoją cenę')+body('cols-2 mid',
         card({bar:'amber',title:'Mock nie wie, że backend zmienił kontrakt',text:'zielony test na starych danych',step:1})+
         card({bar:'rose',title:'Agent nie zawsze trzyma się promptu',text:'zakaz w prompcie nie zatrzymał zapisu',step:2}))},
-    {id:'agenda',chapter:0,title:'Agenda',layout:'agenda',seconds:50,reveals:0,field:{density:'sparse',calm:.6},
-      point:'Osiem przystanków od dublera backendu do blokady zapisów.',
-      notes:'Plan na 80 minut. Najpierw krótkie przypomnienie dla osób spoza tygodnia mockowania. Potem dane, awarie, stan, kontrakt, reguły dla agenta, CI i na końcu incydent z prawdziwym zamówieniem.\nAgent AI pojawia się w każdym rozdziale, nie tylko w szóstym.',
-      html:heading('Agenda')+'<div class="agenda" data-move><i class="agenda-line"></i>'+
-        [['01','Dubler backendu'],['02','Dane na zawołanie'],['03','Gdy sieć zawodzi'],['04','Mock, który pamięta'],['05','Kontrakt'],['06','Od doświadczeń do reguł'],['07','Zielone lokalnie, czerwone w CI'],['08','Prawdziwe zamówienie']]
-          .map(([n,t],i)=>'<div class="stop" data-node="stop-'+i+'"><b>'+n+'</b><span data-edit>'+t+'</span></div>').join('')+'</div>'},
     {id:'liczby',chapter:0,title:'Tydzień w liczbach',layout:'stats',seconds:70,reveals:1,field:{density:'sparse',calm:.5},
       point:'Z 1 testu do 84 w tydzień.',
       notes:'Tak rósł zestaw testów po kolejnych lekcjach. 1 test po S01L06, 84 testy w 20 plikach na koniec tygodnia.\nKlik. Po drodze powstało 5 skilli i 2 hooki, zestaw działa w CI na 4 shardach. Powstało też 1 prawdziwe zamówienie, o którym opowiem na końcu.',
@@ -254,10 +254,14 @@
       point:'fulfill() odpowiada zamiast backendu, fallback() oddaje niżej, continue() wysyła do sieci.',
       notes:'Bez mocka request idzie z przeglądarki do API i wraca.\nKlik. route.fulfill() przechwytuje request i odpowiada sam. Backend nie bierze udziału.\nKlik. route.fallback() przekazuje request do handlera zarejestrowanego wcześniej. Trasy działają w kolejności LIFO.\nKlik. route.continue() wysyła request do sieci z pominięciem pozostałych handlerów. Przy zapisach to różnica, do której wrócimy w rozdziale 08.',
       html:heading('Jak działa <span class="mono">page.route()</span>')+
-        node('browser','Przeglądarka')+'<i class="lane-line lane-a"></i>'+node('route','<span class="mono">page.route()</span>')+'<i class="lane-line lane-b"></i>'+node('api','API')+
-        '<i class="lane-v lane-down"></i>'+node('lower','handler niżej','lower')+
+        node('browser','Przeglądarka')+'<i class="lane-line lane-a"></i>'+node('route','<span class="mono">page.route()</span>')+'<i class="lane-line lane-b"></i>'+node('api','Backend','api',{0:'',1:'cut',3:''})+
+        '<i class="lane-v lane-down"></i>'+node('lower','handler','lower',{0:'',3:'cut'})+
+        // Per step: bez mocka lights the way to the API; fulfill() and fallback() cut it; continue() cuts the handler below instead.
+        lit('lane-a')+cut('lane-b',{0:'off',1:'on',3:'off'})+lit('lane-b',{0:'on',1:'off',3:'on'})+
+        cut('lane-down vertical',{0:'off',3:'on'})+lit('lane-down vertical',{0:'off',2:'on',3:'off'})+
+        block('block-b',{0:'off',1:'on',3:'off'})+block('block-down',{0:'off',3:'on'})+
         '<div class="route-steps">'+
-          '<div class="route-step until" data-until="1">'+chip('bez mocka')+'<span data-edit>request idzie do API i wraca</span></div>'+
+          '<div class="route-step until" data-until="1"><span data-edit>Bez mocka request idzie do API i wraca</span></div>'+
           '<div class="route-step reveal until" data-reveal="1" data-until="2">'+mono('route.fulfill()')+'<span data-edit>odpowiada zamiast backendu</span></div>'+
           '<div class="route-step reveal until" data-reveal="2" data-until="3">'+mono('route.fallback()')+'<span data-edit>oddaje handlerowi niżej</span></div>'+
           '<div class="route-step reveal" data-reveal="3">'+mono('route.continue()')+'<span data-edit>wysyła do sieci z pominięciem reszty</span></div></div>'+

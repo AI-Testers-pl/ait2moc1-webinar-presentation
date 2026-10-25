@@ -142,13 +142,15 @@
 
   // Shared vocabulary for content slides.
   const CHROME='.slide-heading,.slide-footer,.deck-progress,.mo-cursor,.net-strip';
+  // Lane effects are timed to the packets by their scene, never brought in as blocks.
+  const FX='.lane-lit,.lane-cut,.lane-block';
   function headingIn(article,delay=60){
     const h1=$(article,'.slide-heading h1');
     if(h1)rise(h1,delay);
   }
   function footerIn(article){fadeIn($(article,'.slide-footer'),500,600);}
   function blocks(root){
-    return Array.from(root.children).filter(el=>!el.matches(CHROME)&&!el.matches('[data-reveal]:not(.is-visible)')&&!el.classList.contains('is-gone'));
+    return Array.from(root.children).filter(el=>!el.matches(CHROME)&&!el.matches(FX)&&!el.matches('[data-reveal]:not(.is-visible)')&&!el.classList.contains('is-gone'));
   }
   function netIn(article,delay=200){
     const strip=$(article,'.net-strip');
@@ -188,6 +190,62 @@
     return field()?.packet({path:[from,to,from],colors:[C().request,back],speed,delay,
       onLeg:leg=>{if(leg===0){hit(ctx,to,back);onHit?.();}else onBack?.();}});
   }
+  // A step's own elements come in at once; its Network rows wait until the response reaches the browser at `until`.
+  function stepIn(els,until){
+    const rows=els.filter(el=>el?.matches('.net-row'));
+    els.forEach(el=>rows.includes(el)?A(el,[{opacity:0},{opacity:0}],{duration:until,fill:'backwards'}):fadeUp(el,0,{distance:14}));
+    return ()=>rows.forEach(el=>netRowIn(el,0));
+  }
+
+  // Lane effects (slides.js lit / cut / block). The step has already set their state; these time it to the packets.
+  const vertical=el=>el.classList.contains('vertical');
+  function sweep(el,delay,duration,easing=EASE.out){
+    return A(el,[{transform:vertical(el)?'scaleY(0)':'scaleX(0)'},{transform:'none'}],{duration,delay,easing});
+  }
+  // A lit lane fills exactly while a packet that leaves node `from` at `start` ms, at `speed` px/s, crosses it.
+  function light(lane,from,start,speed){
+    const v=vertical(lane),gap=v?lane.offsetTop-from.offsetTop:lane.offsetLeft-from.offsetLeft;
+    return sweep(lane,start+gap/speed*1000,(v?lane.offsetHeight:lane.offsetWidth)/speed*1000,'linear');
+  }
+  // An effect the step switched off stays on screen until `at`, then goes.
+  function leave(el,at,{shrink=false}={}){
+    return A(el,[{visibility:'visible',opacity:1,transform:'none'},{visibility:'visible',opacity:0,transform:shrink?'scale(.4)':'none'}],{duration:shrink?260:220,delay:at,easing:'linear'});
+  }
+  // A node keeps the look of its state `from` until `at`, then fades to the look of its current state.
+  function restyle(el,from,at){
+    const now=el?.dataset.state;
+    if(now==null)return null;
+    const look=()=>{const cs=getComputedStyle(el);return {borderColor:cs.borderColor,color:cs.color};};
+    const after=look();el.dataset.state=from;const before=look();el.dataset.state=now;
+    return A(el,[before,after],{duration:500,delay:at});
+  }
+  // The request answered at a node: green rings and sparks, and the node lights up for a moment.
+  function answer(ctx,name,{strong=true}={}){
+    const el=node(ctx,name);
+    (strong?[0,.12,.24]:[0,.12]).forEach((d,i)=>field()?.ring(name,C().mock,{radius:80+i*45,width:5-i,delay:d}));
+    field()?.burst(name,C().mock,{n:strong?24:12,reach:strong?150:100});
+    A(el,[{transform:'translate(-50%,-50%)'},{transform:'translate(-50%,-50%) scale(1.12)',offset:.3},{transform:'translate(-50%,-50%)'}],{duration:560,fill:'none'});
+    A(el,[{borderColor:'#34d399',boxShadow:'0 0 0 0 #34d39900'},{borderColor:'#34d399',boxShadow:'0 0 0 16px #34d39944',offset:.3},{boxShadow:'0 0 0 30px #34d39900'}],{duration:800,fill:'none'});
+  }
+  // The lane cut when the request is answered at `at`: red dashes run off, the ✕ pops, the node behind dims.
+  function cutOff(lane,block,target,at){
+    sweep(lane,at+40,420);
+    scaleIn(block,at+200);
+    later(at+200,()=>{field()?.ring(block.dataset.node,C().error,{radius:70,width:4});field()?.burst(block.dataset.node,C().error,{n:14,reach:80});});
+    restyle(target,'',at+300);
+  }
+  // A lane that stays cut: its ✕ pulses red when the next request is answered.
+  function pulse(block){
+    field()?.ring(block.dataset.node,C().error,{radius:52,width:3});
+    A(block,[{transform:'none'},{transform:'scale(1.25)',offset:.3},{transform:'none'}],{duration:560,fill:'none'});
+  }
+  // The intercept slide's lane: nodes, effects and the time (ms) a packet needs for each leg.
+  function routeLane(ctx){
+    const a=ctx.article,speed=900,ms=px=>px/speed*1000,[nb,nr,na,nl]=['browser','route','api','lower'].map(n=>node(ctx,n));
+    return {nb,nr,na,nl,speed,ms,leg:ms(nr.offsetLeft-nb.offsetLeft),right:ms(na.offsetLeft-nr.offsetLeft),down:ms(nl.offsetTop-nr.offsetTop),
+      litA:$(a,'.lane-lit.lane-a'),litB:$(a,'.lane-lit.lane-b'),cutB:$(a,'.lane-cut.lane-b'),litDown:$(a,'.lane-lit.lane-down'),cutDown:$(a,'.lane-cut.lane-down'),
+      blockB:$(a,'.block-b'),blockDown:$(a,'.block-down')};
+  }
 
   // Per-step dust settings (e.g. the incident's tint), applied at once when not animating.
   function fieldAt(slide,step){
@@ -212,72 +270,67 @@
         $$(a,'.lane-line').forEach((el,i)=>A(el,[{transform:'scaleX(0)'},{transform:'none'}],{duration:700,delay:1350+i*160,easing:EASE.expo}));
         fadeIn($(a,'.cover-wordmark'),1650,900);
         netIn(a,1900);
-        // The request lights its path green on the way to page.route(); at the catch the lane to the backend
-        // is cut in red. Lit lane, cut and ✕ run on the clock, so a dropped packet still ends correct.
-        const row=$(a,'.net-row'),lit=$(a,'.lane-lit'),cut=$(a,'.lane-cut'),block=$(a,'.cover-block');
-        const START=2250,SPEED=720,LOOP=4200,ms=px=>px/SPEED*1000,leg=ms(nr.offsetLeft-nb.offsetLeft),caught=START+leg;
-        A(lit,[{transform:'scaleX(0)'},{transform:'none'}],{duration:ms(lit.offsetWidth),delay:START+ms(lit.offsetLeft-nb.offsetLeft),easing:'linear'});
-        A(cut,[{transform:'scaleX(0)'},{transform:'none'}],{duration:420,delay:caught+40,easing:EASE.out});
-        pop(block,caught+200);
-        A(na,[{borderColor:'#333',color:'#c8c8c8'},{borderColor:'#ff5c7c80',color:'#959595'}],{duration:500,delay:caught+300});
-        A(row,[{opacity:0},{opacity:0}],{duration:caught+leg,fill:'backwards'});
-        const bump=(el,k)=>A(el,[{transform:'translate(-50%,-50%)'},{transform:'translate(-50%,-50%) scale('+k+')',offset:.3},{transform:'translate(-50%,-50%)'}],{duration:560,fill:'none'});
+        // The request lights its path green on the way to page.route(); once it is answered the lane to the backend is
+        // cut in red. Lanes, ✕ and Backend run on the clock, so a dropped packet still ends correct.
+        const block=$(a,'.lane-block'),START=2250,SPEED=720,LOOP=4200,leg=(nr.offsetLeft-nb.offsetLeft)/SPEED*1000;
+        const rowIn=stepIn([$(a,'.net-row')],START+2*leg);
+        light($(a,'.lane-lit'),nb,START,SPEED);
+        cutOff($(a,'.lane-cut'),block,na,START+leg);
         const send=first=>field()?.packet({path:['browser','route','browser'],colors:[C().request,C().mock],speed:SPEED,size:1.35,onLeg:l=>{
-          if(l===0){
-            (first?[0,.12,.24]:[0,.12]).forEach((d,i)=>field()?.ring('route',C().mock,{radius:80+i*45,width:5-i,delay:d}));
-            field()?.burst('route',C().mock,{n:first?24:12,reach:first?150:100});
-            bump(nr,1.12);
-            A(nr,[{borderColor:'#34d399',boxShadow:'0 0 0 0 #34d39900'},{borderColor:'#34d399',boxShadow:'0 0 0 16px #34d39944',offset:.3},{boxShadow:'0 0 0 30px #34d39900'}],{duration:800,fill:'none'});
-            later(first?220:140,()=>{
-              field()?.ring('block',C().error,{radius:first?70:52,width:first?4:3});
-              if(first)field()?.burst('block',C().error,{n:14,reach:80});else bump(block,1.25);
-            });
-          }else{
-            field()?.ring('browser',C().mock,{radius:60});
-            if(first)netRowIn(row,0);
-          }
+          if(l===0){answer(ctx,'route',{strong:first});if(!first)later(140,()=>pulse(block));}
+          else{field()?.ring('browser',C().mock,{radius:60});if(first)rowIn();}
         }});
         const cycle=n=>{send(n===0);later(LOOP,()=>cycle(n+1));};
         later(START,()=>cycle(0));
         footerIn(a);
       }
     },
-    agenda:{
+    przechwycenie:{
+      // One request per step, as on the cover: its path lights green as it travels and, once it is answered, the lanes it
+      // never takes are cut in red. A lane that keeps its state from the step before stays as it is.
       enter(ctx){
         defaultEnter(ctx);
-        const stops=$$(ctx.article,'.stop');
-        stops.forEach((el,i)=>fadeUp(el,300+i*90,{distance:18}));
-        later(1300,()=>field()?.packet({path:stops.map((_,i)=>'stop-'+i),colors:stops.map((_,i)=>i===7?C().error:C().request),speed:1400,
-          onLeg:leg=>field()?.ring('stop-'+(leg+1),leg===6?C().error:C().blue,{radius:50})}));
-      }
-    },
-    przechwycenie:{
-      enter(ctx){defaultEnter(ctx);later(1000,()=>field()?.packet({path:['browser','route','api','route','browser'],colors:[C().request,C().request,C().blue,C().blue],speed:1300}));},
+        const L=routeLane(ctx),START=1000,rowIn=stepIn([$(ctx.article,'.net-row')],START+2*(L.leg+L.right));
+        light(L.litA,L.nb,START,L.speed);
+        light(L.litB,L.nr,START+L.leg,L.speed);
+        later(START,()=>field()?.packet({path:['browser','route','api','route','browser'],colors:[C().request,C().request,C().blue,C().blue],speed:L.speed,size:1.35,onLeg:leg=>{
+          if(leg===1)hit(ctx,'api',C().blue);
+          if(leg===3){field()?.ring('browser',C().blue,{radius:60});rowIn();}
+        }}));
+      },
       reveal:{
-        // The first strong moment of the deck: the request is caught at page.route().
+        // fulfill(): page.route() answers, the way to the backend is cut.
         1:(ctx,els)=>{
-          els.forEach(el=>el.matches('.net-row')?A(el,[{opacity:0},{opacity:0}],{duration:900,fill:'backwards'}):fadeUp(el,0,{distance:14}));
-          field()?.packet({path:['browser','route','browser'],colors:[C().request,C().mock],speed:900,onLeg:leg=>{
-            if(leg===0){
-              [0,120,240].forEach((d,i)=>field()?.ring('route',C().mock,{radius:80+i*45,width:5-i,delay:d/1000}));
-              field()?.burst('route',C().mock,{n:22,reach:140});
-              const r=node(ctx,'route');A(r,[{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(1.12)',offset:.35},{transform:'translate(-50%,-50%) scale(1)'}],{duration:520,fill:'none'});
-              els.filter(el=>el.matches('.net-row')).forEach(el=>netRowIn(el,0));
-            }
+          const L=routeLane(ctx),rowIn=stepIn(els,2*L.leg);
+          leave(L.litB,L.leg);
+          cutOff(L.cutB,L.blockB,L.na,L.leg);
+          field()?.packet({path:['browser','route','browser'],colors:[C().request,C().mock],speed:L.speed,size:1.35,onLeg:leg=>{
+            if(leg===0)answer(ctx,'route');
+            else{field()?.ring('browser',C().mock,{radius:60});rowIn();}
           }});
         },
+        // fallback(): the handler answers; the backend stays cut.
         2:(ctx,els)=>{
-          els.forEach(el=>el.matches('.net-row')?A(el,[{opacity:0},{opacity:0}],{duration:1500,fill:'backwards'}):fadeUp(el,0,{distance:14}));
-          field()?.packet({path:['browser','route','lower','route','browser'],colors:[C().request,'#9ca3af',C().mock,C().mock],speed:1000,onLeg:leg=>{
+          const L=routeLane(ctx),rowIn=stepIn(els,2*(L.leg+L.down));
+          light(L.litDown,L.nr,L.leg,L.speed);
+          field()?.packet({path:['browser','route','lower','route','browser'],colors:[C().request,'#9ca3af',C().mock,C().mock],speed:L.speed,size:1.35,onLeg:leg=>{
             if(leg===0)hit(ctx,'route','#9ca3af');
-            if(leg===1){hit(ctx,'lower',C().mock);els.filter(el=>el.matches('.net-row')).forEach(el=>netRowIn(el,0));}
+            if(leg===1){answer(ctx,'lower',{strong:false});later(140,()=>pulse(L.blockB));}
+            if(leg===3){field()?.ring('browser',C().mock,{radius:60});rowIn();}
           }});
         },
+        // continue(): the way to the backend opens again as the request passes; the handler is cut instead.
         3:(ctx,els)=>{
-          els.forEach(el=>el.matches('.net-row')?A(el,[{opacity:0},{opacity:0}],{duration:1400,fill:'backwards'}):fadeUp(el,0,{distance:14}));
-          field()?.packet({path:['browser','route','api','browser'],colors:[C().request,C().real,C().real],bend:0,speed:1100,onLeg:leg=>{
+          const L=routeLane(ctx),rowIn=stepIn(els,2*(L.leg+L.right)),from=L.nr.offsetLeft;
+          light(L.litB,L.nr,L.leg,L.speed);
+          leave(L.cutB,L.leg+L.ms(L.litB.offsetLeft+L.litB.offsetWidth-from));
+          leave(L.blockB,L.leg+L.ms(L.blockB.offsetLeft+L.blockB.offsetWidth/2-from),{shrink:true});
+          restyle(L.na,'cut',L.leg+L.right);
+          cutOff(L.cutDown,L.blockDown,L.nl,L.leg);
+          field()?.packet({path:['browser','route','api','route','browser'],colors:[C().request,C().request,C().blue,C().blue],speed:L.speed,size:1.35,onLeg:leg=>{
             if(leg===0)hit(ctx,'route','#9ca3af');
-            if(leg===1){field()?.burst('api',C().real,{n:12,reach:90});els.filter(el=>el.matches('.net-row')).forEach(el=>netRowIn(el,0));}
+            if(leg===1){hit(ctx,'api',C().blue);field()?.burst('api',C().blue,{n:12,reach:90});}
+            if(leg===3){field()?.ring('browser',C().blue,{radius:60});rowIn();}
           }});
         }
       }

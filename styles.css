@@ -76,6 +76,20 @@ h1,h2,h3,p,figure,blockquote{margin:0}
 .lane-line.is-idle{background:repeating-linear-gradient(90deg,#3a3a3a 0 14px,transparent 14px 26px)}
 .node.is-hit{animation:node-hit .6s ease-out}
 @keyframes node-hit{30%{box-shadow:0 0 0 14px #8fafff40}100%{box-shadow:0 0 0 26px #8fafff00}}
+/* Lane effects over a lane: the request's path lit green; a lane it never takes cut in red, a ✕ on it and the node
+   behind it dimmed. Layouts give the geometry; data-state="off" hides one for a step. The cut covers the plain lane. */
+.lane-lit,.lane-cut{position:absolute;height:5px;margin-top:-1px;transform-origin:left;z-index:2}
+.lane-lit{border-radius:3px;background:linear-gradient(90deg,#10b981,#34d399);box-shadow:0 0 16px #34d399aa,0 0 4px #34d399}
+.lane-cut{background:var(--bg)}
+.lane-cut::before{content:"";position:absolute;left:0;right:0;top:1px;height:3px;background:repeating-linear-gradient(90deg,#ff5c7c 0 14px,transparent 14px 26px);filter:drop-shadow(0 0 5px #ff5c7caa)}
+.lane-lit.vertical,.lane-cut.vertical{width:5px;margin:0 0 0 -1px;transform-origin:top}
+.lane-lit.vertical{background:linear-gradient(180deg,#10b981,#34d399)}
+.lane-cut.vertical::before{left:1px;right:auto;top:0;bottom:0;width:3px;height:auto;background:repeating-linear-gradient(180deg,#ff5c7c 0 14px,transparent 14px 26px)}
+.lane-block{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#160609;border:2px solid #ff5c7c;box-shadow:0 0 18px #ff5c7c66;z-index:3}
+.lane-block::before,.lane-block::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:3px;border-radius:2px;background:#ff5c7c;transform:translate(-50%,-50%) rotate(45deg)}
+.lane-block::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.lane-lit[data-state="off"],.lane-cut[data-state="off"],.lane-block[data-state="off"]{visibility:hidden}
+.slide .node[data-state="cut"]{border-color:#ff5c7c80;color:var(--dim)}
 
 /* Network strip: a small DevTools panel that follows the requests of a slide. */
 .net-strip{position:absolute;right:48px;top:34px;width:640px;z-index:5;background:#0b0b0bf2;border:1px solid #2b2b2b;border-radius:14px;padding:12px 0 8px;font-family:var(--mono);font-size:20px;color:#d4d4d4;box-shadow:0 18px 40px #000a}
@@ -196,13 +210,7 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .layout-cover .node-api{left:1400px;top:744px}
 .layout-cover .lane-a{left:620px;top:743px;width:240px}
 .layout-cover .lane-b{left:1068px;top:743px;width:240px}
-/* The request's path to page.route() lit green; the lane to the backend cut in red. */
-.layout-cover .lane-lit{position:absolute;height:5px;margin-top:-1px;border-radius:3px;background:linear-gradient(90deg,#10b981,#34d399);box-shadow:0 0 16px #34d399aa,0 0 4px #34d399;transform-origin:left;z-index:2}
-.layout-cover .lane-cut{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#ff5c7c 0 14px,transparent 14px 26px);filter:drop-shadow(0 0 5px #ff5c7caa);transform-origin:left;z-index:2}
-.layout-cover .cover-block{position:absolute;left:1188px;top:744px;width:52px;height:52px;border-radius:50%;background:#160609;border:2px solid #ff5c7c;box-shadow:0 0 18px #ff5c7c66;transform:translate(-50%,-50%);z-index:3}
-.layout-cover .cover-block::before,.layout-cover .cover-block::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:3px;border-radius:2px;background:#ff5c7c;transform:translate(-50%,-50%) rotate(45deg)}
-.layout-cover .cover-block::after{transform:translate(-50%,-50%) rotate(-45deg)}
-.layout-cover .node-api{border-color:#ff5c7c80;color:var(--dim)}
+.layout-cover .block-b{left:1188px;top:744px}
 .layout-cover .cover-wordmark{position:absolute;left:0;right:0;top:852px;width:500px;height:auto;margin:0 auto}
 .layout-cover .net-strip{top:34px}
 
@@ -353,15 +361,6 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .hook-punch{position:absolute;left:125px;top:650px;width:520px;z-index:4}
 .hook-punch .statement{font-size:40px;line-height:1.2;text-align:left;color:var(--logo-blue)}
 
-/* Agenda: eight stops of one request's trip. */
-.agenda{position:absolute;left:125px;right:125px;top:260px;display:grid;grid-template-columns:repeat(4,1fr);gap:90px 40px;z-index:3}
-.agenda-line{position:absolute;left:40px;right:40px;top:58px;height:3px;background:linear-gradient(90deg,#3b82f6,#8fafff);opacity:.5}
-.agenda-line::after{content:"";position:absolute;left:0;right:0;top:294px;height:3px;background:inherit}
-.stop{position:relative;display:grid;gap:12px;padding:26px 24px;border-radius:18px;background:var(--card);border:1px solid #262626;min-height:190px}
-.stop b{font-size:56px;font-weight:800;color:var(--logo-blue);line-height:1}
-.stop span{font-size:30px;font-weight:700;line-height:1.2}
-.stop:nth-child(9){border-color:#e11d4866}.stop:nth-child(9) b{color:#ff5c7c}
-
 /* Bars and tiles. */
 .stats-wrap{position:absolute;left:125px;right:125px;top:210px;bottom:120px;z-index:3}
 .bars{position:absolute;left:0;top:30px;width:1050px;height:560px;display:flex;align-items:flex-end;gap:26px}
@@ -418,7 +417,10 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .layout-intercept .lane-a{left:530px;top:449px;width:300px}
 .layout-intercept .lane-b{left:1090px;top:449px;width:300px}
 .layout-intercept .node-lower{left:960px;top:650px;border-color:#555;color:var(--muted)}
-.lane-v.lane-down{position:absolute;left:959px;top:488px;width:3px;height:124px;background:#444;z-index:2}
+.layout-intercept .lane-v{position:absolute;width:3px;background:#444;z-index:2}
+.layout-intercept .lane-down{left:959px;top:488px;height:124px}
+.layout-intercept .block-b{left:1240px;top:450px}
+.layout-intercept .block-down{left:960px;top:550px}
 .layout-intercept .node{font-size:32px;height:84px;min-width:240px}
 .route-steps{position:absolute;left:125px;right:125px;top:780px;display:grid;justify-items:center;z-index:4}
 .route-steps>*{grid-area:1/1}

@@ -1,6 +1,6 @@
 # Mockowanie API w erze agentów AI
 
-Prezentacja na webinar AI_Testers 2: 68 slajdów, 186 stanów, 79,5 minuty treści i slajd „Pytania” na około 10 minut Q&A.
+Prezentacja na webinar AI_Testers 2: 67 slajdów, 184 stany, 78,75 minuty treści i slajd „Pytania” na około 10 minut Q&A.
 
 ## Uruchomienie
 
@@ -22,7 +22,7 @@ Cofnięcie i wejście z adresu `#id-slajdu` pokazują stan końcowy, a każde kl
 
 | Część | Czas | Treść |
 |---|---|---|
-| Otwarcie | ok. 6 min | okładka, o mnie, hak z opisu kursu, cena kontroli, agenda, tydzień w liczbach |
+| Otwarcie | ok. 5,5 min | okładka, o mnie, hak z opisu kursu, cena kontroli, tydzień w liczbach |
 | 01 Dubler backendu | ok. 7 min | przypomnienie podstaw, `page.route()`, pierwsza pętla z agentem |
 | 02 Dane na zawołanie | ok. 9 min | Faker, HAR, skill `har-to-mock`, migawka kontraktu |
 | 03 Gdy sieć zawodzi | ok. 10 min | kody HTTP, 500 kontra `abort()`, bramka, `route.fetch()` |
