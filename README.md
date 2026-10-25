@@ -37,7 +37,7 @@ Pętle z agentem (Zlecenie, Propozycja, Problem, Poprawka, Dowód) są w rozdzia
 
 ## Motyw „Przechwycone”
 
-Pył w tle to spokojna dekoracja marki AI_Testers i nie oznacza ruchu sieciowego. Większe kropki ze smugą to konkretne requesty między przeglądarką, `page.route()`, guardem i API. Pasek Network w prawym górnym rogu pokazuje requesty slajdu ze źródłem odpowiedzi: `mock`, `guard` albo `real`.
+Pył w tle to spokojna dekoracja marki AI_Testers i nie oznacza ruchu sieciowego. Większe kropki ze smugą to konkretne requesty między przeglądarką, `page.route()`, guardem i API. Zielona linia to droga, którą request przeszedł, a czerwona przerywana z ✕ to odcinek, do którego nie dotarł. Pasek Network w prawym górnym rogu pokazuje requesty slajdu, na części slajdów ze źródłem odpowiedzi: `mock`, `guard` albo `real`. Etykieta „Mock” nad trasą requestu oznacza, że odpowiedział mock.
 
 ## Fakty i dowody
 

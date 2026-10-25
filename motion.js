@@ -143,7 +143,7 @@
   // Shared vocabulary for content slides.
   const CHROME='.slide-heading,.slide-footer,.deck-progress,.mo-cursor,.net-strip';
   // Lane effects are timed to the packets by their scene, never brought in as blocks.
-  const FX='.lane-lit,.lane-cut,.lane-block';
+  const FX='.lane-lit,.lane-cut,.lane-block,.lane-tag';
   function headingIn(article,delay=60){
     const h1=$(article,'.slide-heading h1');
     if(h1)rise(h1,delay);
@@ -244,8 +244,10 @@
     const a=ctx.article,speed=900,ms=px=>px/speed*1000,[nb,nr,na,nl]=['browser','route','api','lower'].map(n=>node(ctx,n));
     return {nb,nr,na,nl,speed,ms,leg:ms(nr.offsetLeft-nb.offsetLeft),right:ms(na.offsetLeft-nr.offsetLeft),down:ms(nl.offsetTop-nr.offsetTop),
       litA:$(a,'.lane-lit.lane-a'),litB:$(a,'.lane-lit.lane-b'),cutB:$(a,'.lane-cut.lane-b'),litDown:$(a,'.lane-lit.lane-down'),cutDown:$(a,'.lane-cut.lane-down'),
-      blockB:$(a,'.block-b'),blockDown:$(a,'.block-down')};
+      blockB:$(a,'.block-b'),blockDown:$(a,'.block-down'),mockTag:$(a,'.lane-tag.mock')};
   }
+  // The tag of who answered rises from its node at that moment.
+  const tagIn=(el,at)=>scaleIn(el,at,{origin:'bottom'});
 
   // Per-step dust settings (e.g. the incident's tint), applied at once when not animating.
   function fieldAt(slide,step){
@@ -304,6 +306,7 @@
           const L=routeLane(ctx),rowIn=stepIn(els,2*L.leg);
           leave(L.litB,L.leg);
           cutOff(L.cutB,L.blockB,L.na,L.leg);
+          tagIn(L.mockTag,L.leg+150);
           field()?.packet({path:['browser','route','browser'],colors:[C().request,C().mock],speed:L.speed,size:1.35,onLeg:leg=>{
             if(leg===0)answer(ctx,'route');
             else{field()?.ring('browser',C().mock,{radius:60});rowIn();}
@@ -315,7 +318,11 @@
           light(L.litDown,L.nr,L.leg,L.speed);
           field()?.packet({path:['browser','route','lower','route','browser'],colors:[C().request,'#9ca3af',C().mock,C().mock],speed:L.speed,size:1.35,onLeg:leg=>{
             if(leg===0)hit(ctx,'route','#9ca3af');
-            if(leg===1){answer(ctx,'lower',{strong:false});later(140,()=>pulse(L.blockB));}
+            if(leg===1){
+              answer(ctx,'lower',{strong:false});later(140,()=>pulse(L.blockB));
+              L.mockTag.style.transformOrigin='bottom';
+              A(L.mockTag,[{transform:'none'},{transform:'scale(1.12)',offset:.3},{transform:'none'}],{duration:500,fill:'none'});
+            }
             if(leg===3){field()?.ring('browser',C().mock,{radius:60});rowIn();}
           }});
         },
@@ -327,6 +334,7 @@
           leave(L.blockB,L.leg+L.ms(L.blockB.offsetLeft+L.blockB.offsetWidth/2-from),{shrink:true});
           restyle(L.na,'cut',L.leg+L.right);
           cutOff(L.cutDown,L.blockDown,L.nl,L.leg);
+          leave(L.mockTag,L.leg);
           field()?.packet({path:['browser','route','api','route','browser'],colors:[C().request,C().request,C().blue,C().blue],speed:L.speed,size:1.35,onLeg:leg=>{
             if(leg===0)hit(ctx,'route','#9ca3af');
             if(leg===1){hit(ctx,'api',C().blue);field()?.burst('api',C().blue,{n:12,reach:90});}

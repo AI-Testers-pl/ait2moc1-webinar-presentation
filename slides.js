@@ -19,6 +19,8 @@
   const lit=(lane,map)=>'<i class="lane-lit '+lane+'"'+stepped(map)+' aria-hidden="true"></i>';
   const cut=(lane,map)=>'<i class="lane-cut '+lane+'"'+stepped(map)+' aria-hidden="true"></i>';
   const block=(name,map)=>'<i class="lane-block '+name+'" data-node="'+name+'"'+stepped(map)+' aria-hidden="true"></i>';
+  // Who answered the request (mock or real), pinned over the lane above that node; it replaces the Network source badge.
+  const answered=(kind,at,map)=>'<span class="lane-tag '+kind+' at-'+at+'"'+stepped(map)+'>'+{mock:'Mock',real:'Real backend'}[kind]+'</span>';
 
   // Code: monochrome lines, comments dimmed, focus driven by data-steps.
   const codeLine=line=>'<span class="code-line">'+esc(line).replace(/(\/\/ .*|\/\* .*? \*\/)/,'<span class="c">$1</span>')+'</span>';
@@ -115,7 +117,7 @@
         '<i class="lane-line lane-a"></i><i class="lane-line lane-b is-idle"></i>'+lit('lane-a')+cut('lane-b')+
         node('browser','Przeglądarka')+node('route','<span class="mono">page.route()</span>')+node('api','Backend','api',{0:'cut'})+block('block-b')+
         '<img class="cover-wordmark" src="assets/brand/aitesters-wordmark.png" alt="AI_Testers">'+
-        netStrip([netRow({m:'GET',p:'/api/v1/products',s:'200',src:'mock'})])},
+        netStrip([netRow({m:'GET',p:'/api/v1/products',s:'200',src:null})])},
 
     {id:'siec-500-abort',chapter:3,title:'500 kontra abort()',layout:'network',seconds:120,reveals:2,net:true,field:{density:'sparse',calm:.5},
       point:'Ekran błędu jest ten sam, ale test potrzebuje innego dowodu. Przy 500 to odpowiedź, przy abort() zdarzenie requestfailed.',
@@ -260,13 +262,14 @@
         lit('lane-a')+cut('lane-b',{0:'off',1:'on',3:'off'})+lit('lane-b',{0:'on',1:'off',3:'on'})+
         cut('lane-down vertical',{0:'off',3:'on'})+lit('lane-down vertical',{0:'off',2:'on',3:'off'})+
         block('block-b',{0:'off',1:'on',3:'off'})+block('block-down',{0:'off',3:'on'})+
+        answered('mock','route',{0:'off',1:'on',3:'off'})+
         '<div class="route-steps">'+
           '<div class="route-step until" data-until="1"><span data-edit>Bez mocka request idzie do API i wraca</span></div>'+
           '<div class="route-step reveal until" data-reveal="1" data-until="2">'+mono('route.fulfill()')+'<span data-edit>odpowiada zamiast backendu</span></div>'+
           '<div class="route-step reveal until" data-reveal="2" data-until="3">'+mono('route.fallback()')+'<span data-edit>oddaje handlerowi niżej</span></div>'+
           '<div class="route-step reveal" data-reveal="3">'+mono('route.continue()')+'<span data-edit>wysyła do sieci z pominięciem reszty</span></div></div>'+
-        netStrip([netRow({m:'GET',p:'/api/v1/products',s:'200',src:'real',until:1}),netRow({m:'GET',p:'/api/v1/products',s:'200',src:'mock',at:1,until:2}),
-          netRow({m:'GET',p:'/api/v1/products',s:'200',src:'mock',at:2,until:3,note:'odpowiedź z handlera niżej'}),netRow({m:'GET',p:'/api/v1/products',s:'200',src:'real',at:3})])},
+        netStrip([netRow({m:'GET',p:'/api/v1/products',s:'200',src:null,until:1}),netRow({m:'GET',p:'/api/v1/products',s:'200',src:null,at:1,until:2}),
+          netRow({m:'GET',p:'/api/v1/products',s:'200',src:null,at:2,until:3,note:'odpowiedź z handlera niżej'}),netRow({m:'GET',p:'/api/v1/products',s:'200',src:null,at:3})])},
     {id:'pierwszy-mock',chapter:1,title:'Pierwszy mock',layout:'side',seconds:60,reveals:1,field:{density:'sparse',calm:.3},
       point:'Mock rejestrujemy przed goto(), bo request wychodzi podczas nawigacji.',
       notes:'S01L06. Pierwszy test na mocku. page.route() przechwytuje GET /api/v1/products i oddaje tablicę z generatora.\nKlik. Kolejność ma znaczenie. Mock musi być zarejestrowany przed goto(), bo aplikacja wysyła żądanie o listę właśnie podczas nawigacji.',
