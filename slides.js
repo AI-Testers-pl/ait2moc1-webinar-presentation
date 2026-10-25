@@ -327,7 +327,9 @@
       point:'HAR zapisuje ruch, który naprawdę przeszedł w teście, także zamockowany.',
       notes:'HAR to plik JSON z ruchem między przeglądarką a serwerem. Fixture nagrywa go dla każdego testu do katalogu wyników.\nKlik. Pierwsze nagranie zapisało odpowiedzi, które podstawił page.route(). Najpierw nagraliśmy własne mocki. Technicznie poprawne, tylko nie tego szukaliśmy. Prawdziwy wycinek dał dopiero osobny test bez mocka.\nNagranie z uwierzytelnionej sesji waży kilka megabajtów i zawiera ciasteczka oraz tokeny. Katalog src/hars trafia do .gitignore.',
       html:heading('Nagrywamy ruch do HAR')+
-        node('browser','Przeglądarka')+'<i class="lane-line lane-a"></i>'+node('rec','<i class="rec-dot"></i><span class="mono">network.har</span>','rec')+'<i class="lane-line lane-b"></i>'+node('api','Backend')+
+        node('browser','Przeglądarka')+'<i class="lane-line lane-a"></i>'+node('rec','<i class="rec-dot"></i><span class="mono">network.har</span>','rec')+'<i class="lane-line lane-b"></i>'+node('api','Backend','api',{0:'',1:'cut'})+
+        // Step 0 records the real backend; step 1 is the first recording, where a mock answered and nothing reached the backend.
+        lit('lane-a')+cut('lane-b',{0:'off',1:'on'})+lit('lane-b',{0:'on',1:'off'})+block('block-b',{0:'off',1:'on'})+
         smallCode(['recordHar: {',"  path: testInfo.outputPath('network.har'),","  mode: 'minimal',","  content: 'embed',",'}'],'har-code')+
         '<div class="har-notes">'+reveal(1,callout({title:'Najpierw nagraliśmy własne mocki',text:'HAR zapisuje to, co przeszło w teście, także odpowiedzi z page.route().'}))+'</div>'},
     loopSlide({id:'petla-3',chapter:2,title:'Skill, który chciał posprzątać za dużo',lesson:'S02L04',seconds:80,
@@ -356,8 +358,8 @@
           .map(([t,shot,at,until,region,place],i)=>'<div class="hook-cap '+cls(at,until)+'"'+steps(at,until)+'><span class="hook-count">'+(i+1)+' / 3</span><p class="hook-line" data-edit>'+t+'</p></div>'+
             '<figure class="hook-scene '+cls(at,until)+'"'+steps(at,until)+'>'+shotFrame(shot,{spots:zoom(shot,region,place)})+'</figure>').join('')+
         reveal(3,callout({title:'Kody z kontraktu',text:'POST /orders dokumentuje 400, 401, 404 i 409. Nie wymyślamy 503, którego API nie zwraca.'}),'hook-punch')+
-        netStrip([netRow({m:'GET',p:'/api/v1/products',s:'500',src:'mock',until:1,note:'404 daje ten sam ekran'}),netRow({m:'GET',p:'/api/v1/users/me',s:'401',src:'mock',at:1,until:2}),
-          netRow({m:'GET',p:'/api/v1/products/1',s:'200',src:'mock',at:2,note:'stockQuantity: 0'})])},
+        netStrip([netRow({m:'GET',p:'/api/v1/products',s:'500',src:null,until:1,note:'404 daje ten sam ekran'}),netRow({m:'GET',p:'/api/v1/users/me',s:'401',src:null,at:1,until:2}),
+          netRow({m:'GET',p:'/api/v1/products/1',s:'200',src:null,at:2,note:'stockQuantity: 0'})])},
     loopSlide({id:'petla-4',chapter:3,title:'Najpierw obserwacja, potem asercja',lesson:'S03L04',seconds:100,
       texts:['Testy dla 404, 500 i 401','Agent sprawdza każdy stan przez Playwright MCP','Obok błędu: 0 products across 1 categories','Zgłaszamy bug, nie utrwalamy go w asercji','Asercje z obserwacji, limit 20_000 pod 4 próby'],
       point:'Asercje pochodzą z zaobserwowanego zachowania, a znaleziony błąd nie trafia do oczekiwań testu.',

@@ -452,6 +452,7 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .layout-har .node-api{left:1500px;top:330px}
 .layout-har .lane-a{left:530px;top:329px;width:280px}
 .layout-har .lane-b{left:1110px;top:329px;width:280px}
+.layout-har .block-b{left:1250px;top:330px}
 .rec-dot{width:16px;height:16px;border-radius:50%;background:#ff5c7c;box-shadow:0 0 14px #ff5c7c;animation:rec 1.2s steps(2) infinite}
 @keyframes rec{50%{opacity:.25}}
 .har-code{position:absolute;left:125px;top:450px;width:820px}

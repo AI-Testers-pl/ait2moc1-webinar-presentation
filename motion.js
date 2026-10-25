@@ -239,10 +239,11 @@
     field()?.ring(block.dataset.node,C().error,{radius:52,width:3});
     A(block,[{transform:'none'},{transform:'scale(1.25)',offset:.3},{transform:'none'}],{duration:560,fill:'none'});
   }
-  // The intercept slide's lane: nodes, effects and the time (ms) a packet needs for each leg.
-  function routeLane(ctx){
-    const a=ctx.article,speed=900,ms=px=>px/speed*1000,[nb,nr,na,nl]=['browser','route','api','lower'].map(n=>node(ctx,n));
-    return {nb,nr,na,nl,speed,ms,leg:ms(nr.offsetLeft-nb.offsetLeft),right:ms(na.offsetLeft-nr.offsetLeft),down:ms(nl.offsetTop-nr.offsetTop),
+  // A request lane: browser → middle node `mid` (page.route() or the HAR recorder) → backend, plus the handler below on
+  // the intercept slide. Nodes, effects and the time (ms) a packet needs for each leg.
+  function routeLane(ctx,mid='route'){
+    const a=ctx.article,speed=900,ms=px=>px/speed*1000,[nb,nr,na,nl]=['browser',mid,'api','lower'].map(n=>node(ctx,n));
+    return {nb,nr,na,nl,speed,ms,leg:ms(nr.offsetLeft-nb.offsetLeft),right:ms(na.offsetLeft-nr.offsetLeft),down:nl?ms(nl.offsetTop-nr.offsetTop):0,
       litA:$(a,'.lane-lit.lane-a'),litB:$(a,'.lane-lit.lane-b'),cutB:$(a,'.lane-cut.lane-b'),litDown:$(a,'.lane-lit.lane-down'),cutDown:$(a,'.lane-cut.lane-down'),
       blockB:$(a,'.block-b'),blockDown:$(a,'.block-down'),mockTag:$(a,'.lane-tag.mock')};
   }
@@ -344,8 +345,29 @@
       }
     },
     har:{
-      enter(ctx){defaultEnter(ctx);later(900,()=>field()?.packet({path:['browser','rec','api','rec','browser'],colors:[C().request,C().request,C().blue,C().blue],speed:1200,onLeg:leg=>{if(leg===0||leg===2)field()?.ring('rec',C().error,{radius:50});}}));},
-      reveal:{1:(ctx,els)=>{els.forEach(el=>defaultReveal(ctx,el));field()?.packet({path:['browser','rec','browser'],colors:[C().request,C().mock],speed:1100,onLeg:leg=>{if(!leg)field()?.ring('rec',C().mock,{radius:50});}});}}
+      // As on page.route(): the recorded request lights its path green. In the first recording a mock answered, so the
+      // lane to the backend is cut.
+      enter(ctx){
+        defaultEnter(ctx);
+        const L=routeLane(ctx,'rec'),START=900;
+        light(L.litA,L.nb,START,L.speed);
+        light(L.litB,L.nr,START+L.leg,L.speed);
+        later(START,()=>field()?.packet({path:['browser','rec','api','rec','browser'],colors:[C().request,C().request,C().blue,C().blue],speed:L.speed,size:1.35,onLeg:leg=>{
+          if(leg===0||leg===2)field()?.ring('rec',C().error,{radius:50});
+          if(leg===1)hit(ctx,'api',C().blue);
+          if(leg===3)field()?.ring('browser',C().blue,{radius:60});
+        }}));
+      },
+      reveal:{1:(ctx,els)=>{
+        els.forEach(el=>defaultReveal(ctx,el));
+        const L=routeLane(ctx,'rec');
+        leave(L.litB,L.leg);
+        cutOff(L.cutB,L.blockB,L.na,L.leg);
+        field()?.packet({path:['browser','rec','browser'],colors:[C().request,C().mock],speed:L.speed,size:1.35,onLeg:leg=>{
+          if(!leg)answer(ctx,'rec',{strong:false});
+          else field()?.ring('browser',C().mock,{radius:60});
+        }});
+      }}
     },
     pociag:{
       enter(ctx){
