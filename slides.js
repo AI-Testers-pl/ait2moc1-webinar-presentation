@@ -125,16 +125,18 @@
       html:heading('500 kontra <span class="mono">abort()</span>')+
         appFrame({urls:[['aitesters.byst.re/products']],shots:[['products-list',null,1],['products-error',1]],temp:['products-loading'],
           spots:zoom('products-error',{x:40,y:272,w:866,h:150},{x:34,y:446,scale:1.4},1)})+
-        anchor('browser',1125,332)+'<i class="lane-line lane-a"></i>'+node('route','<span class="mono">page.route()</span>')+'<i class="lane-line lane-b is-idle"></i>'+node('api','API')+
+        anchor('browser',1125,332)+'<i class="lane-line lane-a"></i>'+node('route','<span class="mono">page.route()</span>')+'<i class="lane-line lane-b is-idle"></i>'+node('api','Backend','api',{0:'cut'})+
+        // Every step is answered or aborted at page.route(), so the backend is never reached.
+        lit('lane-a')+cut('lane-b')+block('block-b')+
         '<div class="compare" data-move>'+
           reveal(1,'<div class="card bar-rose"><h2>route.fulfill({ status: 500 })</h2><p data-edit>Jest odpowiedź ze statusem 500.</p><p>Dowód w teście: <span class="mono">waitForResponse</span> ze statusem 500.</p></div>')+
           reveal(2,'<div class="card bar-grey"><h2>route.abort()</h2><p data-edit>Odpowiedzi nie ma. Jest tylko net::ERR_FAILED.</p><p>Dowód w teście: <span class="mono">waitForEvent(\'requestfailed\')</span>.</p></div>')+
         '</div>'+
         reveal(1,'<p data-edit>Frontend robi łącznie 4 próby i za każdym razem pokazuje ten sam ekran. Na nagraniu błąd pojawia się po około 7,5 s.</p>','bottom-note')+
         netStrip([
-          netRow({m:'GET',p:'/api/v1/products',s:'200',src:'mock',until:1}),
-          netRow({m:'GET',p:'/api/v1/products',s:'500',src:'mock',at:1,until:2,count:'×4'}),
-          netRow({m:'GET',p:'/api/v1/products',s:'(failed)',src:'none',at:2,count:'×4',note:'net::ERR_FAILED, bez odpowiedzi'})])},
+          netRow({m:'GET',p:'/api/v1/products',s:'200',src:null,until:1}),
+          netRow({m:'GET',p:'/api/v1/products',s:'500',src:null,at:1,until:2,count:'×4'}),
+          netRow({m:'GET',p:'/api/v1/products',s:'(failed)',src:null,at:2,count:'×4',note:'net::ERR_FAILED, bez odpowiedzi'})])},
 
     {id:'koszyk-kod',chapter:4,title:'Mock, który pamięta',layout:'closure',seconds:80,reveals:4,field:{density:'sparse',calm:.25},
       point:'Stan koszyka żyje w domknięciu mocka, osobno dla każdego testu.',
@@ -164,9 +166,9 @@
           '<div class="mem-state reveal" data-reveal="4"><span class="k">items</span>: []\n<span class="k">totalItems</span>: <span class="v">0</span>\n<span class="k">totalPrice</span>: <span class="v">0</span></div>'+
           '</div></div>'+
         netStrip([
-          netRow({m:'POST',p:'/api/v1/cart/items',s:'200',src:'mock',at:2}),
-          netRow({m:'GET',p:'/api/v1/cart',s:'200',src:'mock',at:3}),
-          netRow({m:'DELETE',p:'/api/v1/cart',s:'204',src:'mock',at:4})],{empty:2})},
+          netRow({m:'POST',p:'/api/v1/cart/items',s:'200',src:null,at:2}),
+          netRow({m:'GET',p:'/api/v1/cart',s:'200',src:null,at:3}),
+          netRow({m:'DELETE',p:'/api/v1/cart',s:'204',src:null,at:4})],{empty:2})},
 
     {id:'incydent',chapter:8,title:'Zakaz był w prompcie',layout:'incident',seconds:120,reveals:3,net:true,field:{density:'sparse',calm:.5},fieldSteps:{2:{tint:'#ff5c7c'}},
       point:'Mimo zakazu w prompcie POST /api/v1/orders dotarł do żywego API.',
@@ -374,7 +376,7 @@
         '<div class="attempts" data-move><span class="att att-fail" data-node="att-1">1 · abort</span><span class="att att-fail" data-node="att-2">2 · abort</span><span class="att att-ok" data-node="att-3">3 · 200</span></div>'+
         smallCode(['let attempts = 0;','await page.route(apiRoute(apiEndpoints.products),','  (route) => {','    attempts += 1;','    return attempts <= 2','      ? route.abort()','      : route.fulfill({ path: productsMockPath });','  });'],'attempts-code')+
         reveal(1,shotFrame('products-list'),'attempts-shot')+
-        netStrip([netRow({m:'GET',p:'/api/v1/products',s:'(failed)',src:'none',count:'×2'}),netRow({m:'GET',p:'/api/v1/products',s:'200',src:'mock'})])},
+        netStrip([netRow({m:'GET',p:'/api/v1/products',s:'(failed)',src:null,count:'×2'}),netRow({m:'GET',p:'/api/v1/products',s:'200',src:null})])},
     {id:'bramka',chapter:3,title:'Bramka zamiast waitForTimeout',layout:'gate',seconds:90,reveals:2,net:true,field:{density:'sparse',calm:.35},
       point:'Test sam zwalnia odpowiedź, więc asercja trafia dokładnie w stan przejściowy.',
       notes:'Stan przejściowy trwa ułamek sekundy. Zamiast zgadywać waitForTimeout, test trzyma odpowiedź w bramce.\nPrawdziwy checkout: POST /api/v1/orders czeka, przycisk pokazuje Processing... i jest zablokowany.\nKlik. Test sprawdza ten stan i dopiero wtedy wywołuje releaseOrder(). Request wychodzi z bramki i dostaje odpowiedź z mocka.\nKlik. createGate() to kilka linii w helperze. Nie ma twardego czekania ani zgadywania, czy 2 sekundy wystarczą.',
@@ -382,7 +384,7 @@
         '<div class="stack-v">'+smallCode(['const releaseOrder =','  await mockPlaceOrderPending(page, order);','await checkoutPage.placeOrder();','await expect(checkoutPage.buttons.placeOrder)',"  .toHaveText('Processing...');",'releaseOrder();'])+
         reveal(2,smallCode(['export function createGate() {','  let release = () => {};','  const wait = new Promise((resolve) => {','    release = resolve;','  });','  return { wait, release };','}']))+'</div>')+
         node('gate','bramka','gate')+
-        netStrip([netRow({m:'POST',p:'/api/v1/orders',s:'',src:'mock',until:1,note:'czeka w bramce'}),netRow({m:'POST',p:'/api/v1/orders',s:'201',src:'mock',at:1})])},
+        netStrip([netRow({m:'POST',p:'/api/v1/orders',s:'',src:null,until:1,note:'czeka w bramce'}),netRow({m:'POST',p:'/api/v1/orders',s:'201',src:null,at:1})])},
     {id:'route-fetch',chapter:3,title:'Prawdziwa odpowiedź, jedno pole z testu',layout:'side',seconds:70,reveals:1,field:{density:'sparse',calm:.3},
       point:'route.fetch() bierze prawdziwą odpowiedź, a test podmienia tylko jedno pole.',
       notes:'S04L01. Hybryda: route.fetch() pobiera prawdziwy produkt z API, a test nadpisuje tylko stockQuantity na 0. Reszta danych jest prawdziwa.\nKlik. Ten test zależy od żywego API, dlatego ma osobny spec productDetailsRealApi.spec.ts. Wrócimy do niego przy quizie w rozdziale 05.',

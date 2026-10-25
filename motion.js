@@ -426,11 +426,16 @@
       }
     },
     'siec-500-abort':{
+      // As on page.route(): the mock answers there, the way to it lights green and the lane to the backend is cut.
       enter(ctx){
         defaultEnter(ctx);
-        const row=$(ctx.article,'.net-row[data-reveal="0"]')||$(ctx.article,'.net-row');
-        A(row,[{opacity:0},{opacity:0}],{duration:1700,fill:'backwards'});
-        later(900,()=>roundTrip(ctx,{onBack:()=>netRowIn(row,0)}));
+        const L=routeLane(ctx),START=900,rowIn=stepIn([$(ctx.article,'.net-row')],START+2*L.leg);
+        light(L.litA,L.nb,START,L.speed);
+        cutOff(L.cutB,L.blockB,L.na,START+L.leg);
+        later(START,()=>field()?.packet({path:['browser','route','browser'],colors:[C().request,C().mock],speed:L.speed,size:1.35,onLeg:leg=>{
+          if(leg===0)answer(ctx,'route');
+          else rowIn();
+        }}));
       },
       reveal:{
         1:(ctx,els)=>attempts(ctx,els,{status:'500',color:C().error,abort:false}),
@@ -543,6 +548,8 @@
   // Four attempts, then the error view: the same screen for 500 and abort, different evidence for the test.
   function attempts(ctx,els,{color,abort}){
     const a=ctx.article,loading=$(a,'.shot-temp'),row=els.find(el=>el.matches('.net-row')),cards=els.filter(el=>!el.matches('.net-row,.shot'));
+    // No attempt gets past page.route(): the ✕ on the lane to the backend pulses with each one.
+    const block=$(a,'.lane-block'),blocked=()=>block&&pulse(block);
     A(loading,[{opacity:1},{opacity:1,offset:.9},{opacity:0}],{duration:2800,fill:'none',easing:'linear'});
     const counter=row?.querySelector('.net-count');
     if(row)netRowIn(row,560);
@@ -551,8 +558,8 @@
     for(let i=0;i<4;i++){
       later(i*560,()=>{
         if(counter)counter.textContent='×'+(i+1);
-        if(abort)field()?.packet({path:['browser','route'],colors:[C().request],speed:1200,end:'die',onLeg:()=>field()?.ring('route',C().fail,{radius:40})});
-        else roundTrip(ctx,{back:color,speed:1300});
+        if(abort)field()?.packet({path:['browser','route'],colors:[C().request],speed:1200,end:'die',onLeg:()=>{field()?.ring('route',C().fail,{radius:40});blocked();}});
+        else roundTrip(ctx,{back:color,speed:1300,onHit:blocked});
       });
     }
     later(2600,()=>cards.forEach((el,i)=>fadeUp(el,i*100)));

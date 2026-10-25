@@ -230,6 +230,7 @@ dialog h2{font-size:30px;line-height:1.2;margin:12px 0 18px}
 .layout-network .node-route{left:1330px;top:332px}
 .layout-network .lane-b{left:1448px;top:331px;width:160px}
 .layout-network .node-api{left:1690px;top:332px;min-width:170px}
+.layout-network .block-b{left:1528px;top:332px}
 .layout-network .compare{position:absolute;left:1170px;top:430px;width:625px;display:grid;gap:24px}
 .layout-network .compare .card{padding:38px 32px 28px;font-size:26px}
 .layout-network .compare h2{font-size:30px;font-family:var(--mono);font-weight:600}
