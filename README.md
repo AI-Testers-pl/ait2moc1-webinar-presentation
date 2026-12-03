@@ -22,8 +22,8 @@ Przypomnienie dla osób spoza tygodnia mockowania. Pięć rodzajów dublerów (d
 
 Lekcje uzupełniające:
 
-- [S01L01 Mockowanie - teoria](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s01l01-mockowanie-teoria)
-- [S01L06 Tworzymy pierwsze testy na mockach](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s01l06-pierwsze-testy-na-mockach)
+- S01L01 Mockowanie - teoria
+- S01L06 Tworzymy pierwsze testy na mockach
 
 ### Dane na zawołanie
 
@@ -31,10 +31,10 @@ Skąd brać dane dla mocka. Generator z Fakerem tworzy 200 produktów jedną fun
 
 Lekcje uzupełniające:
 
-- [S01L02 Tworzymy generator danych z Faker.js](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s01l02-generator-danych-faker)
-- [S01L03 Tworzymy plik CLAUDE.md](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s01l03-plik-claude-md)
-- [S02L01 Pliki HAR i dynamiczne mocki z Claude Code](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s02l01-pliki-har-i-dynamiczne-mocki)
-- [S02L04 Tworzymy skill do aktualizacji mocków z plików HAR](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s02l04-skill-har-to-mock)
+- S01L02 Tworzymy generator danych z Faker.js
+- S01L03 Tworzymy plik CLAUDE.md
+- S02L01 Pliki HAR i dynamiczne mocki z Claude Code
+- S02L04 Tworzymy skill do aktualizacji mocków z plików HAR
 
 ### Gdy sieć zawodzi
 
@@ -42,10 +42,10 @@ Kontrolowane awarie zamiast czekania, aż zdarzą się same. Każdy kod HTTP daj
 
 Lekcje uzupełniające:
 
-- [S03L03 Manualne mocki w przeglądarce](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s03l03-manualne-mocki-w-przegladarce)
-- [S03L04 Mockujemy negatywne kody HTTP](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s03l04-negatywne-kody-http)
-- [S04L01 Mockujemy problemy z siecią w testach](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s04l01-problemy-z-siecia-w-testach)
-- [S05L03 Automatyzujemy stronę zamówienia z agentem](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s05l03-automatyzujemy-checkout-z-agentem)
+- S03L03 Manualne mocki w przeglądarce
+- S03L04 Mockujemy negatywne kody HTTP
+- S04L01 Mockujemy problemy z siecią w testach
+- S05L03 Automatyzujemy stronę zamówienia z agentem
 
 ### Mock, który pamięta
 
@@ -53,9 +53,9 @@ Koszyk ma pięć endpointów, więc zaczynamy od ich mapy z nagrania `cart.har`.
 
 Lekcje uzupełniające:
 
-- [S04L02 Pokrywamy mockami koszyk zakupowy](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s04l02-mocki-koszyka-zakupowego)
-- [S04L03 Robimy refactor kodu z Claude Code](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s04l03-refactor-z-claude-code)
-- [S04L04 Implementujemy storageState](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s04l04-storagestate)
+- S04L02 Pokrywamy mockami koszyk zakupowy
+- S04L03 Robimy refactor kodu z Claude Code
+- S04L04 Implementujemy storageState
 
 ### Kontrakt
 
@@ -63,9 +63,9 @@ Quiz: backend zmienia nazwę pola `stockQuantity`. W ilu z 84 testów asercja za
 
 Lekcje uzupełniające:
 
-- [S02L04 Tworzymy skill do aktualizacji mocków z plików HAR](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s02l04-skill-har-to-mock)
-- [S05L03 Automatyzujemy stronę zamówienia z agentem](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s05l03-automatyzujemy-checkout-z-agentem)
-- [S05L06 Rozwiązanie pracy domowej](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s05l06-rozwiazanie-pracy-domowej)
+- S02L04 Tworzymy skill do aktualizacji mocków z plików HAR
+- S05L03 Automatyzujemy stronę zamówienia z agentem
+- S05L06 Rozwiązanie pracy domowej
 
 ### Od doświadczeń do reguł
 
@@ -73,11 +73,11 @@ Gdzie zapisać to, czego nauczyły pętle z agentem. CLAUDE.md jest zawsze w kon
 
 Lekcje uzupełniające:
 
-- [S01L03 Tworzymy plik CLAUDE.md](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s01l03-plik-claude-md)
-- [S02L03 Tworzymy pierwszy skill w Claude Code](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s02l03-pierwszy-skill)
-- [S03L02 Tworzymy własne hooki w Claude Code](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s03l02-hooki-w-claude-code)
-- [S05L03 Automatyzujemy stronę zamówienia z agentem](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s05l03-automatyzujemy-checkout-z-agentem)
-- [S05L04 Piszemy testy panelu admina z subagentami](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s05l04-panel-admina-z-subagentami)
+- S01L03 Tworzymy plik CLAUDE.md
+- S02L03 Tworzymy pierwszy skill w Claude Code
+- S03L02 Tworzymy własne hooki w Claude Code
+- S05L03 Automatyzujemy stronę zamówienia z agentem
+- S05L04 Piszemy testy panelu admina z subagentami
 
 ### Zielone lokalnie, czerwone w CI
 
@@ -85,9 +85,9 @@ Zestaw w CI dzielimy na 4 shardy, a `merge-reports` składa z nich jeden raport 
 
 Lekcje uzupełniające:
 
-- [S04L05 Praca domowa](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s04l05-praca-domowa)
-- [S05L01 Sharding testów na CI](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s05l01-sharding-testow-w-ci)
-- [S05L02 Debugujemy failujące testy](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s05l02-debugowanie-failujacych-testow)
+- S04L05 Praca domowa
+- S05L01 Sharding testów na CI
+- S05L02 Debugujemy failujące testy
 
 ### Prawdziwe zamówienie
 
@@ -95,9 +95,9 @@ Incydent z kursu. Podczas eksploracji checkoutu przez Playwright MCP zakaz w pro
 
 Lekcje uzupełniające:
 
-- [S05L03 Automatyzujemy stronę zamówienia z agentem](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s05l03-automatyzujemy-checkout-z-agentem)
-- [S05L04 Piszemy testy panelu admina z subagentami](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s05l04-panel-admina-z-subagentami)
-- [S05L06 Rozwiązanie pracy domowej](https://github.com/AI-Testers-pl/ait2moc1-mocking-opisy-lekcji/tree/master/opisy_lekcji/ait2moc1s05l06-rozwiazanie-pracy-domowej)
+- S05L03 Automatyzujemy stronę zamówienia z agentem
+- S05L04 Piszemy testy panelu admina z subagentami
+- S05L06 Rozwiązanie pracy domowej
 
 ### Zakończenie
 
