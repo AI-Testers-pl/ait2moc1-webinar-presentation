@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test scripts/test-navigation.mjs scripts/test-editor.mjs scripts/test-field.mjs",
     "validate": "node scripts/validate-deck.mjs",
-    "capture": "node scripts/capture-app.mjs"
+    "capture": "node scripts/capture-app.mjs",
+    "pdf": "node scripts/export-pdf.mjs"
   },
   "devDependencies": {
     "@faker-js/faker": "10.5.0",

@@ -2,6 +2,12 @@
 
 Prezentacja na webinar AI_Testers 2: 67 slajdów, 184 stany, 78,75 minuty treści i slajd „Pytania” na około 10 minut Q&A.
 
+## Slajdy w PDF
+
+**[mockowanie-api-w-erze-agentow-ai.pdf](mockowanie-api-w-erze-agentow-ai.pdf)** pozwala przejrzeć prezentację bez uruchamiania, także bezpośrednio na GitHubie. Każdy slajd jest w stanie końcowym, a slajdy ze zmieniającymi się scenami mają osobną stronę na każdą scenę (razem 87 stron). Animacje, notatki i edytor działają tylko w wersji HTML.
+
+Po zmianach w slajdach wygeneruj PDF ponownie: `npm install`, potem `npm run pdf` (potrzebny Chrome).
+
 ## Uruchomienie
 
 Otwórz `index.html` w Chrome lub Edge. Wszystko działa lokalnie, bez internetu i bez instalowania pakietów. Pełny ekran włącza klawisz **F**.
